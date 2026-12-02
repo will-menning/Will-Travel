@@ -1,0 +1,182 @@
+// Small building blocks reused on every screen.
+import Ionicons from '@expo/vector-icons/Ionicons';
+import type { ComponentProps, ReactNode } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { member } from '@/data/sample';
+import { radius, useColors } from '@/theme';
+
+export type IconName = ComponentProps<typeof Ionicons>['name'];
+export { Ionicons };
+
+export function Screen({ children }: { children: ReactNode }) {
+  const c = useColors();
+  return (
+    <ScrollView
+      style={{ flex: 1, backgroundColor: c.bg }}
+      contentContainerStyle={{ padding: 16, gap: 18, paddingBottom: 40 }}
+    >
+      {children}
+    </ScrollView>
+  );
+}
+
+export function Card({ children, style }: { children: ReactNode; style?: ViewStyle }) {
+  const c = useColors();
+  return (
+    <View
+      style={[
+        { backgroundColor: c.surface, borderColor: c.line, borderWidth: 1, borderRadius: radius, padding: 16, gap: 10 },
+        style,
+      ]}
+    >
+      {children}
+    </View>
+  );
+}
+
+export function H1({ children }: { children: ReactNode }) {
+  const c = useColors();
+  return <Text style={[styles.h1, { color: c.ink }]}>{children}</Text>;
+}
+export function H2({ children }: { children: ReactNode }) {
+  const c = useColors();
+  return <Text style={[styles.h2, { color: c.ink }]}>{children}</Text>;
+}
+export function Body({ children, muted, bold }: { children: ReactNode; muted?: boolean; bold?: boolean }) {
+  const c = useColors();
+  return (
+    <Text style={{ color: muted ? c.muted : c.ink, fontSize: 16, lineHeight: 23, fontWeight: bold ? '700' : '400' }}>
+      {children}
+    </Text>
+  );
+}
+export function Eyebrow({ children }: { children: ReactNode }) {
+  const c = useColors();
+  return <Text style={[styles.eyebrow, { color: c.muted }]}>{children}</Text>;
+}
+
+type ButtonProps = {
+  label: string;
+  onPress: () => void;
+  icon?: IconName;
+  ghost?: boolean;
+  disabled?: boolean;
+};
+export function Button({ label, onPress, icon, ghost, disabled }: ButtonProps) {
+  const c = useColors();
+  const fg = ghost ? c.ink : c.onAccent;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      disabled={disabled}
+      style={({ pressed }) => [
+        styles.btn,
+        {
+          backgroundColor: ghost ? c.surface : c.accent,
+          borderColor: ghost ? c.line : c.accent,
+          opacity: disabled ? 0.5 : pressed ? 0.85 : 1,
+        },
+      ]}
+    >
+      {icon && <Ionicons name={icon} size={20} color={fg} />}
+      <Text style={{ color: fg, fontWeight: '700', fontSize: 16 }}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function Avatar({ id, size = 40, name }: { id: string; size?: number; name?: string }) {
+  const m = member(id);
+  const label = name ?? m?.name ?? '?';
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        backgroundColor: m?.color ?? '#666',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <Text style={{ color: '#fff', fontWeight: '700', fontSize: size * 0.42 }}>{label.slice(0, 1)}</Text>
+    </View>
+  );
+}
+
+export function Row({ children, style }: { children: ReactNode; style?: ViewStyle }) {
+  return <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 12 }, style]}>{children}</View>;
+}
+
+export function ListItem({
+  icon,
+  title,
+  subtitle,
+  onPress,
+  right,
+}: {
+  icon?: IconName;
+  title: string;
+  subtitle?: string;
+  onPress?: () => void;
+  right?: ReactNode;
+}) {
+  const c = useColors();
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={!onPress}
+      style={({ pressed }) => [
+        { flexDirection: 'row', gap: 14, alignItems: 'center', paddingVertical: 12, opacity: pressed ? 0.7 : 1 },
+      ]}
+    >
+      {icon && (
+        <View style={[styles.iconBox, { backgroundColor: c.accentSoft }]}>
+          <Ionicons name={icon} size={22} color={c.accent} />
+        </View>
+      )}
+      <View style={{ flex: 1 }}>
+        <Text style={{ color: c.ink, fontWeight: '700', fontSize: 16 }}>{title}</Text>
+        {subtitle ? <Text style={{ color: c.muted, fontSize: 14 }}>{subtitle}</Text> : null}
+      </View>
+      {right ?? (onPress ? <Ionicons name="chevron-forward" size={20} color={c.muted} /> : null)}
+    </Pressable>
+  );
+}
+
+export function Chip({ label, tone }: { label: string; tone?: 'ok' | 'gold' }) {
+  const c = useColors();
+  const col = tone === 'ok' ? c.ok : tone === 'gold' ? c.gold : c.muted;
+  return (
+    <View style={{ alignSelf: 'flex-start', borderWidth: 1, borderColor: col, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 }}>
+      <Text style={{ color: col, fontWeight: '700', fontSize: 13 }}>{label}</Text>
+    </View>
+  );
+}
+
+export function SampleBanner() {
+  const c = useColors();
+  return (
+    <View style={{ borderLeftWidth: 5, borderLeftColor: c.gold, backgroundColor: c.goldSoft, padding: 10, borderRadius: 8 }}>
+      <Text style={{ color: c.ink, fontSize: 14 }}>Sample data. Real trips arrive once the backend is connected.</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  h1: { fontSize: 28, fontWeight: '700' },
+  h2: { fontSize: 21, fontWeight: '700' },
+  eyebrow: { fontSize: 13, letterSpacing: 1, textTransform: 'uppercase', fontWeight: '700' },
+  btn: {
+    minHeight: 48,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 14,
+    borderWidth: 2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  iconBox: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+});
