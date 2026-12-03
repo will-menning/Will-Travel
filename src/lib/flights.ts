@@ -4,8 +4,10 @@
 // asks Google Flights (through SerpApi) and sends back cleaned-up results.
 // The SerpApi key lives only on the server, never inside the app.
 //
-// Demo mode: when no Supabase project is set up yet, we make up realistic
+// Demo mode: when no Supabase project is set up yet (see BACKEND.md), we make up realistic
 // sample results so every screen still works.
+
+import { backendConfigured, supabase } from './supabase';
 
 export type FlightLeg = {
   airline: string;
@@ -72,34 +74,25 @@ export const CITY_AIRPORTS: Record<string, string> = {
 
 export const airportFor = (city?: string) => (city ? CITY_AIRPORTS[city] : undefined);
 
-const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
-
-export const flightsLive = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+export const flightsLive = backendConfigured;
 
 /** Search flights. Uses the live service when set up, otherwise sample results. */
 export async function searchFlights(search: FlightSearch): Promise<FlightResults> {
-  if (!flightsLive) return demoResults(search);
-  const res = await fetch(`${SUPABASE_URL}/functions/v1/flight-search`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-      apikey: SUPABASE_ANON_KEY!,
-    },
-    body: JSON.stringify(search),
-  });
-  if (!res.ok) {
-    const text = await res.text().catch(() => '');
-    throw new Error(friendlyError(res.status, text));
+  if (!supabase) return demoResults(search);
+  const { data, error } = await supabase.functions.invoke<FlightResults>('flight-search', { body: search });
+  if (error) {
+    const res = (error as { context?: Response }).context;
+    const status = res?.status ?? 0;
+    const text = res ? await res.json().then((j) => j.error ?? '').catch(() => '') : error.message;
+    throw new Error(friendlyError(status, text));
   }
-  return (await res.json()) as FlightResults;
+  return data!;
 }
 
 function friendlyError(status: number, text: string) {
   if (status === 429) return 'Too many searches this month. Try again later.';
-  if (status === 400) return 'Check the airports and dates, then try again.';
-  return `Could not reach flight search (${status}). ${text}`.trim();
+  if (status === 400) return text || 'Check the airports and dates, then try again.';
+  return `Could not reach flight search. ${text}`.trim();
 }
 
 // ---------- Helpers for screens ----------

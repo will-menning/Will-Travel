@@ -1,7 +1,6 @@
 // Supabase server function, run once a day by a schedule (see supabase/flights.sql).
 // For every watched route it checks today's lowest price, saves it to the
-// price history, and marks the watch when the price drops so the app can
-// tell the group. Needs SERPAPI_KEY. SUPABASE_URL and
+// price history, and posts in the trip's Updates when the price drops. Needs SERPAPI_KEY. SUPABASE_URL and
 // SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { json, searchGoogleFlights } from '../_shared/serpapi.ts';
@@ -41,6 +40,14 @@ Deno.serve(async () => {
           alert_pending: dropped || hitTarget,
         })
         .eq('id', w.id);
+      if (dropped || hitTarget) {
+        const was = w.last_price != null ? ` (was $${Math.round(w.last_price)})` : '';
+        await db.from('updates').insert({
+          trip_id: w.trip_id,
+          icon: 'airplane',
+          body: `Flight price drop: ${w.from_airport} to ${w.to_airport} is now $${Math.round(price)}${was}.`,
+        });
+      }
       results.push({ id: w.id, price, dropped, hitTarget });
     } catch (e) {
       results.push({ id: w.id, error: (e as Error).message });

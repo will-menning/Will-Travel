@@ -4,10 +4,12 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 import { FlightCard, PriceHistory } from '@/components/FlightCard';
 import { Avatar, Body, Button, Card, Eyebrow, H2, Row, Screen } from '@/components/ui';
-import { MEMBERS, ME_ID, TRIP } from '@/data/sample';
 import {
   airportFor,
+  clock,
   flightsLive,
+  hoursAndMinutes,
+  stopsLabel,
   highlights,
   money,
   priceAdvice,
@@ -17,19 +19,21 @@ import {
 } from '@/lib/flights';
 import { recordPrice, toggleWatch, useWatches, watchId } from '@/lib/flightWatches';
 import { useTrip } from '@/state/TripStore';
+import { datesLabel } from '@/lib/dates';
 import { radius, useColors } from '@/theme';
-
-const DEST = 'LIS'; // Lisbon, the sample trip's destination.
 
 type GroupRow = { id: string; airport?: string; price?: number; error?: string };
 
 export default function Flights() {
   const c = useColors();
-  const { sendMessage } = useTrip();
-  const watches = useWatches();
-  const me = MEMBERS.find((m) => m.id === ME_ID);
+  const { sendMessage, addOption, trip, me, members } = useTrip();
+  const watches = useWatches(trip?.id);
   const [tab, setTab] = useState<'mine' | 'group'>('mine');
   const [from, setFrom] = useState(airportFor(me?.city) ?? '');
+  const [to, setTo] = useState(airportFor(trip?.destination.split(',')[0].trim()) ?? '');
+  const [depart, setDepart] = useState(trip?.startDate ?? '');
+  const [ret, setRet] = useState(trip?.endDate ?? '');
+  const [added, setAdded] = useState<string | null>(null);
   const [results, setResults] = useState<FlightResults | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -39,10 +43,11 @@ export default function Flights() {
 
   const searchFor = (origin: string): FlightSearch => ({
     from: origin.trim().toUpperCase(),
-    to: DEST,
-    depart: TRIP.startDate,
-    return: TRIP.endDate,
+    to: to.trim().toUpperCase(),
+    depart: depart.trim(),
+    return: ret.trim() || undefined,
   });
+  const ready = to.trim().length === 3 && /^\d{4}-\d{2}-\d{2}$/.test(depart.trim());
 
   async function runSearch() {
     setBusy(true);
@@ -61,7 +66,7 @@ export default function Flights() {
 
   async function checkGroup() {
     setGroupBusy(true);
-    const rows: GroupRow[] = MEMBERS.map((m) => ({ id: m.id, airport: airportFor(m.city) }));
+    const rows: GroupRow[] = members.map((m) => ({ id: m.id, airport: airportFor(m.city) }));
     setGroup(rows);
     // One at a time keeps us well under the search service's limits.
     for (const row of rows) {
@@ -85,8 +90,8 @@ export default function Flights() {
   return (
     <Screen>
       <View style={{ gap: 4 }}>
-        <Eyebrow>Flights to {TRIP.destination}</Eyebrow>
-        <H2>{TRIP.datesLabel}</H2>
+        <Eyebrow>Flights{trip ? ` to ${trip.destination}` : ''}</Eyebrow>
+        <H2>{trip?.startDate && trip.endDate ? datesLabel(trip.startDate, trip.endDate) : 'Pick your dates'}</H2>
         {!flightsLive && (
           <View style={{ borderLeftWidth: 5, borderLeftColor: c.gold, backgroundColor: c.goldSoft, padding: 10, borderRadius: 8 }}>
             <Text style={{ color: c.ink, fontSize: 14 }}>
@@ -132,7 +137,36 @@ export default function Flights() {
               accessibilityLabel="Airport you fly from"
               style={{ borderWidth: 1, borderColor: c.line, borderRadius: 12, padding: 12, fontSize: 18, color: c.ink, backgroundColor: c.bg }}
             />
-            <Button label={busy ? 'Searching…' : 'Find flights'} icon="search" onPress={runSearch} disabled={busy || from.trim().length !== 3} />
+            <Body bold>Flying to</Body>
+            <TextInput
+              value={to}
+              onChangeText={setTo}
+              autoCapitalize="characters"
+              maxLength={3}
+              placeholder="Airport code, like LIS"
+              placeholderTextColor={c.muted}
+              accessibilityLabel="Airport you fly to"
+              style={{ borderWidth: 1, borderColor: c.line, borderRadius: 12, padding: 12, fontSize: 18, color: c.ink, backgroundColor: c.bg }}
+            />
+            {(!trip?.startDate || !trip.endDate) && (
+              <>
+                <Body bold>Leave and come back (YYYY-MM-DD)</Body>
+                <Row style={{ gap: 8 }}>
+                  {[[depart, setDepart, 'Leave'], [ret, setRet, 'Return']].map(([v, set, label]) => (
+                    <TextInput
+                      key={label as string}
+                      value={v as string}
+                      onChangeText={set as (t: string) => void}
+                      placeholder={label === 'Leave' ? '2027-05-11' : '2027-05-18'}
+                      placeholderTextColor={c.muted}
+                      accessibilityLabel={`${label} date`}
+                      style={{ flex: 1, borderWidth: 1, borderColor: c.line, borderRadius: 12, padding: 12, fontSize: 16, color: c.ink, backgroundColor: c.bg }}
+                    />
+                  ))}
+                </Row>
+              </>
+            )}
+            <Button label={busy ? 'Searching…' : 'Find flights'} icon="search" onPress={runSearch} disabled={busy || from.trim().length !== 3 || !ready} />
           </Card>
 
           {busy && <ActivityIndicator color={c.accent} />}
@@ -151,7 +185,7 @@ export default function Flights() {
                   ghost={watching}
                   icon={watching ? 'notifications' : 'notifications-outline'}
                   label={watching ? 'Watching this price' : 'Watch price, tell me if it drops'}
-                  onPress={() => toggleWatch(results.search, results.insights.lowest ?? 0)}
+                  onPress={() => toggleWatch(results.search, results.insights.lowest ?? 0, trip?.id)}
                 />
               </Card>
 
@@ -162,6 +196,26 @@ export default function Flights() {
                   option={option}
                   tags={tags}
                   action={
+                    <View style={{ gap: 8 }}>
+                    <Button
+                      icon="checkbox-outline"
+                      label={added === option.id ? 'Added to the vote' : 'Add to the group vote'}
+                      disabled={added === option.id}
+                      onPress={async () => {
+                        const l = option.legs;
+                        const first = l[0];
+                        const last = l[l.length - 1];
+                        await addOption('flight', {
+                          title: `${[...new Set(l.map((x) => x.airline))].join(' + ')}, ${results.search.from} to ${results.search.to}, ${stopsLabel(option).toLowerCase()}`,
+                          price: option.price,
+                          details: {
+                            note: `${first.from.code} ${clock(first.from.time)} → ${last.to.code} ${clock(last.to.time)} · ${hoursAndMinutes(option.totalMinutes)}\nFlights ${l.map((x) => x.flightNumber).join(', ')}`,
+                            warn: option.often_delayed ? 'Often delayed by 30+ minutes' : undefined,
+                          },
+                        });
+                        setAdded(option.id);
+                      }}
+                    />
                     <Button
                       ghost
                       icon="chatbubbles-outline"
@@ -175,6 +229,7 @@ export default function Flights() {
                         setShared(option.id);
                       }}
                     />
+                    </View>
                   }
                 />
               ))}
@@ -218,18 +273,19 @@ export default function Flights() {
             Everyone flies from a different city. Check the cheapest round trip for each person, based on the home city
             in their profile.
           </Body>
-          <Button label={groupBusy ? 'Checking…' : "Check everyone's prices"} icon="people" onPress={checkGroup} disabled={groupBusy} />
+          {!ready && <Body muted>Set the destination airport and dates on the My flight tab first.</Body>}
+          <Button label={groupBusy ? 'Checking…' : "Check everyone's prices"} icon="people" onPress={checkGroup} disabled={groupBusy || !ready} />
           {group && (
             <Card>
               {group.map((r) => {
-                const m = MEMBERS.find((x) => x.id === r.id)!;
+                const m = members.find((x) => x.id === r.id)!;
                 return (
                   <Row key={r.id} style={{ justifyContent: 'space-between' }}>
                     <Row style={{ flex: 1 }}>
                       <Avatar id={r.id} size={32} />
                       <View style={{ flex: 1 }}>
                         <Body bold>{m.name}</Body>
-                        <Body muted>{m.city ?? 'No home city'}{r.airport ? ` (${r.airport})` : ''}</Body>
+                        <Body muted>{m.city || 'No home city'}{r.airport ? ` (${r.airport})` : ''}</Body>
                       </View>
                     </Row>
                     <Text style={{ color: r.error ? c.danger : c.ink, fontWeight: '700', fontSize: 16 }}>

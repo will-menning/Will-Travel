@@ -30,7 +30,9 @@ export default function RootLayout() {
         <Stack.Screen name="updates" options={{ title: 'Updates' }} />
         <Stack.Screen name="friends" options={{ title: 'Friends' }} />
         <Stack.Screen name="settings" options={{ title: 'Settings' }} />
-        <Stack.Screen name="host" options={{ title: 'Host a trip' }} />
+        <Stack.Screen name="host" options={{ title: 'Start or join a trip' }} />
+        <Stack.Screen name="profile" options={{ title: 'Your profile' }} />
+        <Stack.Screen name="money" options={{ title: 'Shared bills' }} />
         <Stack.Screen name="flights" options={{ title: 'Find flights' }} />
       </Stack>
     </TripProvider>

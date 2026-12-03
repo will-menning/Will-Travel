@@ -57,8 +57,10 @@ function HeaderButtons() {
 
 export default function TabsLayout() {
   const c = useColors();
-  const { signedIn } = useTrip();
+  const { ready, signedIn, needsProfile } = useTrip();
+  if (!ready) return <View style={{ flex: 1, backgroundColor: c.bg }} />;
   if (!signedIn) return <Redirect href="/login" />;
+  if (needsProfile) return <Redirect href="/profile" />;
 
   return (
     <Tabs
