@@ -16,7 +16,7 @@ export default function Home() {
   const tiles: { label: string; sub: string; icon: IconName; go: () => void }[] = [
     { label: 'Calendar', sub: 'Trip days and events', icon: 'calendar', go: () => router.push('/calendar') },
     { label: 'Host a trip', sub: 'Start a new plan', icon: 'add-circle', go: () => router.push('/host') },
-    { label: 'Team chat', sub: '8 people', icon: 'chatbubbles', go: () => router.push('/chat') },
+    { label: 'Find flights', sub: 'Best prices for everyone', icon: 'airplane', go: () => router.push('/flights') },
     { label: 'Map', sub: 'Where everyone is', icon: 'map', go: () => router.push('/map') },
   ];
 
