@@ -19,7 +19,7 @@ export default function Friends() {
           <H2>Requests</H2>
           {requests.filter((r) => !accepted.includes(r.id)).map((r) => (
             <Row key={r.id}>
-              <Avatar id={r.id} />
+              <Avatar id={r.id} name={r.name} color={r.color} />
               <Body bold>{r.name} · {r.country}</Body>
               <Button label="Accept" onPress={() => setAccepted([...accepted, r.id])} />
             </Row>
@@ -29,7 +29,7 @@ export default function Friends() {
       <Card>
         <H2>Friends</H2>
         {friends.map((f) => (
-          <ListItem key={f.id} title={f.name} subtitle={f.country} right={<Avatar id={f.id} size={34} />} />
+          <ListItem key={f.id} title={f.name} subtitle={f.country} right={<Avatar id={f.id} size={34} name={f.name} color={f.color} />} />
         ))}
       </Card>
     </Screen>

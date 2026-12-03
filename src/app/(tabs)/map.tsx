@@ -38,7 +38,7 @@ export default function MapScreen() {
           })}
         </Svg>
       </View>
-      <Body muted>Sketch map for now. A real, zoomable map comes next.</Body>
+      <Body muted>Sample map for now. Real locations and a zoomable map come next.</Body>
 
       {place && (
         <Card>
@@ -59,7 +59,7 @@ export default function MapScreen() {
               key={s.id}
               title={s.id === 'jesse' ? 'You' : m?.name ?? s.id}
               subtitle={s.off ? 'Location sharing is off' : `Near ${s.near} · ${s.seen}`}
-              right={<Avatar id={s.id} size={34} />}
+              right={<Avatar id={s.id} size={34} name={m?.name} color={m?.color} />}
             />
           );
         })}

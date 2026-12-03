@@ -1,51 +1,74 @@
-// Host a trip: start a new group trip.
+// Start a new group trip, or join one with an invite code.
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
-import { Body, Button, Card, H2, Screen } from '@/components/ui';
+import { Pressable, Text, View } from 'react-native';
+import { Body, Button, Card, Field, H2, Screen, attempt } from '@/components/ui';
+import { useTrip } from '@/state/TripStore';
 import { useColors } from '@/theme';
 
 const TYPES = ['City', 'Beach', 'Nature'];
+const CURRENCIES = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'MXN'];
+
+function Choice({ items, value, onChange }: { items: string[]; value: string; onChange: (v: string) => void }) {
+  const c = useColors();
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      {items.map((t) => (
+        <Pressable
+          key={t}
+          onPress={() => onChange(t)}
+          accessibilityRole="radio"
+          accessibilityState={{ selected: value === t }}
+          style={{ flexGrow: 1, minWidth: 80, minHeight: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: value === t ? c.accent : c.line, backgroundColor: value === t ? c.accent : c.surface }}
+        >
+          <Text style={{ color: value === t ? c.onAccent : c.ink, fontWeight: '700' }}>{t}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
 
 export default function Host() {
-  const c = useColors();
+  const { createTrip, joinTrip, mode } = useTrip();
   const [dest, setDest] = useState('');
   const [type, setType] = useState('City');
-  const [saved, setSaved] = useState(false);
+  const [currency, setCurrency] = useState('USD');
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const go = async (fn: () => Promise<void>, title: string) => {
+    setBusy(true);
+    const ok = await attempt(fn, title);
+    setBusy(false);
+    if (ok) router.replace('/');
+  };
 
   return (
     <Screen>
       <Card>
-        <H2>Where to?</H2>
-        <TextInput
-          value={dest}
-          onChangeText={setDest}
-          placeholder="City or place"
-          placeholderTextColor={c.muted}
-          style={{ minHeight: 50, borderWidth: 1, borderColor: c.muted, borderRadius: 12, paddingHorizontal: 14, fontSize: 17, color: c.ink }}
-        />
+        <H2>Start a trip</H2>
+        <Field label="Where to?" placeholder="City or place" value={dest} onChangeText={setDest} />
         <Body bold>Kind of trip</Body>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          {TYPES.map((t) => (
-            <Pressable
-              key={t}
-              onPress={() => setType(t)}
-              accessibilityState={{ selected: type === t }}
-              style={{ flex: 1, minHeight: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: type === t ? c.accent : c.line, backgroundColor: type === t ? c.accent : c.surface }}
-            >
-              <Text style={{ color: type === t ? c.onAccent : c.ink, fontWeight: '700' }}>{t}</Text>
-            </Pressable>
-          ))}
-        </View>
-        <Button label="Create trip" icon="add" disabled={!dest.trim()} onPress={() => setSaved(true)} />
+        <Choice items={TYPES} value={type} onChange={setType} />
+        <Body bold>Money for shared bills</Body>
+        <Choice items={CURRENCIES} value={currency} onChange={setCurrency} />
+        <Button label="Create trip" icon="add" disabled={!dest.trim() || busy} onPress={() => go(() => createTrip(dest.trim(), type, currency), 'Couldn’t create the trip')} />
+        <Body muted>You’ll be the organizer. Next, share the invite code with your group.</Body>
       </Card>
-      {saved && (
-        <Card>
-          <H2>{dest} is ready</H2>
-          <Body muted>Next, invite your group and pick dates. Saving trips for real comes with the backend.</Body>
-          <Button label="Back home" ghost onPress={() => router.back()} />
-        </Card>
-      )}
+
+      <Card>
+        <H2>Join a trip</H2>
+        <Field
+          label="Invite code"
+          placeholder="6 letters, like K7Q2XD"
+          autoCapitalize="characters"
+          value={code}
+          onChangeText={(t) => setCode(t.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))}
+          style={{ letterSpacing: 4, fontSize: 22 }}
+        />
+        <Button label="Join trip" icon="enter" ghost disabled={code.length !== 6 || busy || mode === 'demo'} onPress={() => go(() => joinTrip(code), 'Couldn’t join')} />
+        {mode === 'demo' && <Body muted>Joining works once the backend is connected.</Body>}
+      </Card>
     </Screen>
   );
 }
