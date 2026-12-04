@@ -127,6 +127,9 @@ function OptionList({ kind, step }: { kind: OptionKind; step: number }) {
           {body(o)}
         </Option>
       ))}
+      {kind === 'flight' && (
+        <Button ghost icon="search" label="Find real flights and prices" onPress={() => router.push('/flights')} />
+      )}
       <AddOption kind={kind} currency={cur} />
       {isOrganizer ? (
         <Button
