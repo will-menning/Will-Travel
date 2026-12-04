@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy Policy</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1518);--ink:light-dark(#0f1c2a,#eef4f5);--muted:light-dark(#3d4b59,#b6c4c8);--accent:light-dark(#0B6E69,#5ED3C8)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible","Segoe UI",Arial,sans-serif}
+main{max-width:760px;margin:0 auto;padding:48px max(5vw,16px) 64px}
+h1,h2{font-family:Lexend,"Segoe UI",Arial,sans-serif;letter-spacing:-.02em;line-height:1.15}
+h1{font-size:clamp(34px,5vw,48px);margin:16px 0 6px}
+h2{font-size:22px;margin:34px 0 8px}
+a{color:var(--accent)}
+.muted{color:var(--muted)}
+ul{padding-left:22px}
+</style></head><body><main>
+<a href="index.html">&larr; Back to <span data-brand></span></a>
+<h1>Privacy Policy</h1>
+<p class="muted">Last updated December 4, 2026</p>
+
+<p><span data-brand></span> ("we", "us") makes an app that helps groups plan trips together. This policy explains what information we collect, why, and the choices you have.</p>
+
+<h2>What we collect</h2>
+<ul>
+<li><strong>Account details:</strong> your name, email address, home country, and profile photo if you add one.</li>
+<li><strong>Trip content:</strong> trips, dates, plans, votes, chat messages, and expenses you or your group add.</li>
+<li><strong>Location:</strong> only while a trip is active, only shared with that trip's group, and only if you turn it on. You can pause it any time.</li>
+<li><strong>Waitlist emails:</strong> if you join our waitlist, we keep your email to tell you when the app launches.</li>
+</ul>
+
+<h2>How we use it</h2>
+<ul>
+<li>To run the app: sign you in, sync your group's trip, and send notifications you asked for.</li>
+<li>To send account emails, such as sign-in links and important updates.</li>
+<li>To send launch news, only if you joined the waitlist. Every email has an unsubscribe link.</li>
+</ul>
+
+<h2>What we never do</h2>
+<ul>
+<li>We don't show ads.</li>
+<li>We don't sell or rent your personal information to anyone.</li>
+<li>We don't share your location outside your trip group.</li>
+</ul>
+
+<h2>Services we rely on</h2>
+<p>We use a few trusted providers to run the app, and they only process data on our behalf: Supabase (database and sign-in), Brevo (sending email), and Apple and Google (app stores and optional sign-in). Payments between friends happen in Venmo, PayPal or Cash App; we never see your bank or card details.</p>
+
+<h2>Your choices</h2>
+<ul>
+<li>You can edit or delete your profile and trip content in the app.</li>
+<li>You can ask us to delete your account and data, or send you a copy, by contacting us.</li>
+<li>You can unsubscribe from emails at any time.</li>
+</ul>
+
+<h2>Children</h2>
+<p>The app is not meant for children under 13, and we don't knowingly collect their information.</p>
+
+<h2>Changes</h2>
+<p>If we change this policy, we'll update the date above and tell you in the app for any important change.</p>
+
+<h2>Contact</h2>
+<p id="contact">Questions about privacy? Use the contact details on our <a href="index.html">home page</a>.</p>
+</main>
+<script>
+{
+  const BRAND="Will Travel", CONTACT="";  /* keep these the same as on index.html */
+  document.querySelectorAll("[data-brand]").forEach(e=>e.textContent=BRAND);
+  document.title=BRAND+" Privacy Policy";
+  if(CONTACT){const p=document.getElementById("contact");p.textContent="Questions about privacy? Email ";const a=document.createElement("a");a.href="mailto:"+CONTACT;a.textContent=CONTACT;p.append(a,".");}
+}
+</script>
+</body></html>
