@@ -24,10 +24,10 @@ export function LoadingScreen({ onDone }: { onDone: () => void }) {
   }, [i, lines.length, onDone]);
 
   return (
-    <Pressable style={styles.wrap} onPress={onDone} accessibilityLabel="Loading Will Travel. Tap to skip.">
+    <Pressable style={styles.wrap} onPress={onDone} accessibilityLabel="Loading WayWil. Tap to skip.">
       <Logo size={110} color="#FFFFFF" stopFill={brand.teal} />
       <Text style={styles.name}>
-        will <Text style={{ color: brand.gold }}>travel</Text>
+        Way<Text style={{ color: brand.gold }}>Wil</Text>
       </Text>
       <Text style={styles.tag} accessibilityLiveRegion="polite">
         {lines[i]}

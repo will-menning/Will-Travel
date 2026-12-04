@@ -6,7 +6,7 @@ type Props = { size?: number; color?: string; stopFill?: string };
 
 export function Logo({ size = 40, color = brand.teal, stopFill = '#FFFFFF' }: Props) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 100 100" accessibilityLabel="Will Travel">
+    <Svg width={size} height={size} viewBox="0 0 100 100" accessibilityLabel="WayWil">
       <Path
         d="M16 32 L33 71 L50 39 L67 71 L82 32"
         fill="none"

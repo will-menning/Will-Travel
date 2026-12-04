@@ -2,23 +2,22 @@
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Avatar, Body, Button, Card, Eyebrow, H1, H2, Ionicons, Row, Screen, type IconName } from '@/components/ui';
-import { ACHIEVEMENTS, STAMPS, member, ME_ID } from '@/data/sample';
+import { ACHIEVEMENTS, STAMPS } from '@/data/sample';
 import { useTrip } from '@/state/TripStore';
 import { radius, useColors } from '@/theme';
 
 export default function Me() {
   const c = useColors();
-  const { myName, signOut } = useTrip();
-  const me = member(ME_ID)!;
+  const { myName, signOut, me, myId, trips } = useTrip();
   const earned = ACHIEVEMENTS.filter((a) => a.earned);
 
   return (
     <Screen>
       <Row>
-        <Avatar id={ME_ID} size={84} name={myName} />
+        <Avatar id={myId} size={84} name={myName} />
         <View style={{ flex: 1 }}>
           <H1>{myName}</H1>
-          <Body muted>🏠 {me.city}, {me.country}</Body>
+          <Body muted>🏠 {[me?.city, me?.country].filter(Boolean).join(', ') || 'Add your home in your profile'}</Body>
         </View>
       </Row>
 
@@ -26,7 +25,7 @@ export default function Me() {
         {[
           [STAMPS.length, 'Places'],
           [earned.length, 'Badges'],
-          [3, 'Trips hosted'],
+          [trips.length, trips.length === 1 ? 'Trip' : 'Trips'],
         ].map(([n, l]) => (
           <Card key={l} style={{ flex: 1, alignItems: 'center', gap: 2 }}>
             <Text style={{ color: c.ink, fontSize: 26, fontWeight: '700' }}>{n}</Text>
@@ -36,7 +35,7 @@ export default function Me() {
       </View>
 
       <View style={{ gap: 10 }}>
-        <H2>Passport stamps</H2>
+        <H2>Passport stamps (sample)</H2>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           {STAMPS.map((s) => (
             <View key={s.city} style={{ width: '31%', borderWidth: 1, borderColor: c.gold, borderRadius: radius, padding: 10, alignItems: 'center', gap: 4, backgroundColor: c.surface }}>
@@ -51,7 +50,7 @@ export default function Me() {
       </View>
 
       <View style={{ gap: 10 }}>
-        <H2>Achievements</H2>
+        <H2>Achievements (sample)</H2>
         {ACHIEVEMENTS.map((a) => (
           <Card key={a.id} style={{ flexDirection: 'row', alignItems: 'center', borderColor: a.earned ? c.gold : c.line }}>
             <View style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: a.earned ? c.goldSoft : c.bg, borderWidth: 3, borderStyle: a.earned ? 'solid' : 'dashed', borderColor: a.earned ? c.gold : c.line }}>
@@ -66,7 +65,8 @@ export default function Me() {
         ))}
       </View>
 
-      <Button label="Sign out" ghost icon="log-out" onPress={() => { signOut(); router.replace('/login'); }} />
+      <Button label="Edit profile and payment apps" ghost icon="create" onPress={() => router.push('/profile')} />
+      <Button label="Sign out" ghost icon="log-out" onPress={async () => { await signOut(); router.replace('/login'); }} />
     </Screen>
   );
 }

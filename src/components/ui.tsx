@@ -1,8 +1,8 @@
 // Small building blocks reused on every screen.
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps, ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, type ViewStyle } from 'react-native';
-import { member } from '@/data/sample';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
+import { useTrip } from '@/state/TripStore';
 import { radius, useColors } from '@/theme';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -85,8 +85,8 @@ export function Button({ label, onPress, icon, ghost, disabled }: ButtonProps) {
   );
 }
 
-export function Avatar({ id, size = 40, name }: { id: string; size?: number; name?: string }) {
-  const m = member(id);
+export function Avatar({ id, size = 40, name, color }: { id: string | null | undefined; size?: number; name?: string; color?: string }) {
+  const m = useTrip().memberById(id);
   const label = name ?? m?.name ?? '?';
   return (
     <View
@@ -94,7 +94,7 @@ export function Avatar({ id, size = 40, name }: { id: string; size?: number; nam
         width: size,
         height: size,
         borderRadius: size / 2,
-        backgroundColor: m?.color ?? '#666',
+        backgroundColor: color ?? m?.color ?? '#666',
         alignItems: 'center',
         justifyContent: 'center',
       }}
@@ -154,11 +154,50 @@ export function Chip({ label, tone }: { label: string; tone?: 'ok' | 'gold' }) {
   );
 }
 
-export function SampleBanner() {
+/** A labelled text box. */
+export function Field({ label, ...props }: TextInputProps & { label?: string }) {
   const c = useColors();
   return (
+    <View style={{ gap: 6 }}>
+      {label ? <Text style={{ color: c.ink, fontWeight: '700', fontSize: 15 }}>{label}</Text> : null}
+      <TextInput
+        placeholderTextColor={c.muted}
+        accessibilityLabel={label ?? props.placeholder}
+        {...props}
+        style={[
+          { minHeight: 50, borderWidth: 1, borderColor: c.muted, borderRadius: 12, paddingHorizontal: 14, fontSize: 17, color: c.ink, backgroundColor: c.surface },
+          props.multiline ? { minHeight: 80, paddingTop: 12, textAlignVertical: 'top' } : null,
+          props.style,
+        ]}
+      />
+    </View>
+  );
+}
+
+/** Show a problem to the person in plain words. */
+export function showError(e: unknown, title = 'That didn’t work') {
+  const msg = e instanceof Error ? e.message : String(e);
+  if (Platform.OS === 'web') globalThis.alert?.(`${title}\n\n${msg}`);
+  else Alert.alert(title, msg);
+}
+
+/** Run an action and show any error. */
+export async function attempt(fn: () => Promise<unknown>, title?: string) {
+  try {
+    await fn();
+    return true;
+  } catch (e) {
+    showError(e, title);
+    return false;
+  }
+}
+
+export function SampleBanner() {
+  const c = useColors();
+  if (useTrip().mode !== 'demo') return null;
+  return (
     <View style={{ borderLeftWidth: 5, borderLeftColor: c.gold, backgroundColor: c.goldSoft, padding: 10, borderRadius: 8 }}>
-      <Text style={{ color: c.ink, fontSize: 14 }}>Sample data. Real trips arrive once the backend is connected.</Text>
+      <Text style={{ color: c.ink, fontSize: 14 }}>Demo mode: this is a sample trip and nothing is saved. Connect the backend (see BACKEND.md) to make it real.</Text>
     </View>
   );
 }
