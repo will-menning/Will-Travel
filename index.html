@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="One app for group trips: plan dates, flights, lodging and costs together, see who's late, and split every bill. Host pays once, guests join free.">
-<title>Will Travel Website</title>
+<title>WayWil Website</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;500;600;700;800&display=swap">
 <style>
@@ -338,10 +338,10 @@ footer .word{font-size:1.1rem}
 <script>
 {
   /* Change the name here and it updates everywhere on the page */
-  const BRAND = {first:"will", second:"travel", full:"Will Travel"};
+  const BRAND = {first:"way", second:"wil", full:"WayWil"};
   const CONTACT = "";  /* put the contact email here, e.g. "hello@waywil.com" */
   document.querySelectorAll("[data-contact]").forEach(e=>{if(CONTACT){e.innerHTML="";const a=document.createElement("a");a.href="mailto:"+CONTACT;a.textContent=CONTACT;e.append("Contact: ",a)}});
-  document.querySelectorAll("[data-brand-word]").forEach(e=>{e.textContent=BRAND.first+" ";const b=document.createElement("b");b.textContent=BRAND.second;e.append(b)});
+  document.querySelectorAll("[data-brand-word]").forEach(e=>{e.textContent=BRAND.first;const b=document.createElement("b");b.textContent=BRAND.second;e.append(b)});
   document.querySelectorAll("[data-brand]").forEach(e=>e.textContent=BRAND.full);
   document.title = BRAND.full;
 
