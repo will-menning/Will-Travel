@@ -29,7 +29,7 @@ export default function Home() {
 
   const invite = () =>
     Share.share({
-      message: `Join my ${trip.destination} trip on Will Travel! Open the app, tap "Start or join a trip", and enter the code ${trip.inviteCode}`,
+      message: `Join my ${trip.destination} trip on WayWil! Open the app, tap "Start or join a trip", and enter the code ${trip.inviteCode}`,
     });
 
   const tiles: { label: string; sub: string; icon: IconName; go: () => void }[] = [
@@ -93,7 +93,7 @@ export default function Home() {
           <Text style={{ color: c.ink, fontSize: 28, fontWeight: '700', letterSpacing: 4 }}>{trip.inviteCode}</Text>
           <Button label="Share" icon="share-social" ghost onPress={invite} />
         </Row>
-        <Body muted>Friends enter this code in Will Travel to join the trip.</Body>
+        <Body muted>Friends enter this code in WayWil to join the trip.</Body>
       </Card>
 
       {trips.length > 1 && (
@@ -137,9 +137,9 @@ export default function Home() {
       </View>
 
       <Card>
-        <Eyebrow>Support Will Travel</Eyebrow>
+        <Eyebrow>Support WayWil</Eyebrow>
         <H2>No ads, ever</H2>
-        <Body muted>Will Travel is paid for by people who use it. Donations help keep it that way.</Body>
+        <Body muted>WayWil is paid for by people who use it. Donations help keep it that way.</Body>
         <Button label="Donate (coming soon)" icon="heart" ghost onPress={() => {}} disabled />
       </Card>
 

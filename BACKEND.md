@@ -1,6 +1,6 @@
-# Connecting the Will Travel backend
+# Connecting the WayWil backend
 
-Will Travel saves its data in **Supabase**, a hosted database service. Accounts, trips, the plan, votes, chat, polls and shared bills all live there, and everyone on a trip sees changes instantly.
+WayWil saves its data in **Supabase**, a hosted database service. Accounts, trips, the plan, votes, chat, polls and shared bills all live there, and everyone on a trip sees changes instantly.
 
 You only need to do this once. It takes about 15 minutes and costs nothing to start.
 
@@ -16,7 +16,7 @@ You only need to do this once. It takes about 15 minutes and costs nothing to st
 
 1. Go to **supabase.com** and sign up (signing in with GitHub is easiest).
 2. Click **New project**.
-   - Name: `will-travel`
+   - Name: `waywil`
    - Database password: click **Generate**, then save it in your password manager. The app never needs it.
    - Region: pick the one closest to most of your travelers.
 3. Click **Create new project** and wait a minute or two while it sets up.
@@ -32,7 +32,7 @@ That one file creates every table, the safety rules that keep each trip private 
 
 ## 3. Connect the app
 
-Already done: the app is connected to the **will-travel** project (`dmrjhrwmwpgryhhanbgd`). The Project URL and Publishable key are in `src/lib/supabase.ts`. Both are meant to be public, so it's fine that they ship inside the app. **Never** put the *secret* key or the database password in the app.
+Already done: the app is connected to the WayWil Supabase project (`dmrjhrwmwpgryhhanbgd`). The Project URL and Publishable key are in `src/lib/supabase.ts`. Both are meant to be public, so it's fine that they ship inside the app. **Never** put the *secret* key or the database password in the app.
 
 To point the app at a different project (say, a test copy), copy `.env.example` to `.env` and fill in that project's values. To run on sample data without any backend, put `EXPO_PUBLIC_DEMO=1` in `.env`.
 
@@ -55,10 +55,10 @@ Supabase needs your own email service to send sign-in emails to everyone.
 3. In Brevo, open **SMTP & API → SMTP** and note the server, port, login and generate an SMTP key.
 4. In Supabase, open **Authentication → Emails → SMTP Settings**, turn on **Enable custom SMTP**, and fill in:
    - Sender email: the address you verified in Brevo
-   - Sender name: `Will Travel`
+   - Sender name: `WayWil`
    - Host `smtp-relay.brevo.com`, port `587`, and the login and SMTP key from Brevo
 5. Still in **Authentication → Emails → Templates**, open **Magic Link**:
-   - Subject: `Your Will Travel code`
+   - Subject: `Your WayWil code`
    - Body: copy everything from [`supabase/templates/sign-in-code.html`](supabase/templates/sign-in-code.html)
    - Save. Do the same for **Confirm signup**.
 6. In **Authentication → Rate Limits**, raise "emails sent per hour" to about 100.
@@ -67,7 +67,7 @@ Now everyone gets a 6-digit code by email and types it into the app. No password
 
 ## How payments work
 
-Will Travel never holds anyone's money, so there's no payment account for you to manage and no fees.
+WayWil never holds anyone's money, so there's no payment account for you to manage and no fees.
 
 - Anyone on a trip adds a bill they paid in **Shared bills**. Bills are split evenly between everyone on the trip.
 - The app works out the fewest payments that settle everything ("Ben owes Ann $45").
@@ -75,7 +75,7 @@ Will Travel never holds anyone's money, so there's no payment account for you to
 - The person who owes taps **Pay with Venmo** (or PayPal, or Cash App). The payment app opens with the amount and a note filled in. After paying, they tap **I've paid this**, and the balance updates for everyone.
 - Venmo and Cash App only work in US dollars. PayPal works in other currencies too.
 
-### Paying for Will Travel itself (later)
+### Paying for WayWil itself (later)
 
 When the app goes into the App Store and Google Play, Apple and Google require their own in-app purchases for paying for an app or its features, and they take a cut (15% for small developers). That needs:
 

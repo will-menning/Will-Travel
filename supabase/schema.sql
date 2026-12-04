@@ -1,4 +1,4 @@
--- Will Travel database.
+-- WayWil database.
 -- Paste this whole file into Supabase: SQL Editor > New query > Run.
 -- It is safe to run again: it only adds what is missing.
 --
@@ -169,7 +169,7 @@ create table if not exists public.expenses (
 );
 
 -- A record that one person paid another back (through Venmo, PayPal, cash...).
--- Will Travel never holds the money itself.
+-- WayWil never holds the money itself.
 create table if not exists public.payments (
   id uuid primary key default gen_random_uuid(),
   trip_id uuid not null references public.trips (id) on delete cascade,
