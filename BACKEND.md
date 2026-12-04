@@ -2,7 +2,7 @@
 
 Will Travel saves its data in **Supabase**, a hosted database service. Accounts, trips, the plan, votes, chat, polls and shared bills all live there, and everyone on a trip sees changes instantly.
 
-Until you do the steps below, the app runs in **demo mode** on the sample Lisbon trip and nothing is saved. You only need to do this once. It takes about 15 minutes and costs nothing to start.
+You only need to do this once. It takes about 15 minutes and costs nothing to start.
 
 ## What you'll need
 
@@ -32,18 +32,9 @@ That one file creates every table, the safety rules that keep each trip private 
 
 ## 3. Connect the app
 
-1. In Supabase, click **Connect** at the top of the project (or go to **Project Settings → API Keys**).
-2. Copy two things:
-   - the **Project URL** (looks like `https://abcdefgh.supabase.co`)
-   - the **Publishable key** (starts with `sb_publishable_`)
-3. In this folder, make a copy of `.env.example` and name it `.env`.
-4. Paste the two values into `.env`:
-   ```
-   EXPO_PUBLIC_SUPABASE_URL=https://abcdefgh.supabase.co
-   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
-   ```
+Already done: the app is connected to the **will-travel** project (`dmrjhrwmwpgryhhanbgd`). The Project URL and Publishable key are in `src/lib/supabase.ts`. Both are meant to be public, so it's fine that they ship inside the app. **Never** put the *secret* key or the database password in the app.
 
-Both values are meant to be public, so it's fine that they ship inside the app. **Never** put the *secret* key or the database password in the app.
+To point the app at a different project (say, a test copy), copy `.env.example` to `.env` and fill in that project's values. To run on sample data without any backend, put `EXPO_PUBLIC_DEMO=1` in `.env`.
 
 ## 4. Try it yourself
 

@@ -300,6 +300,18 @@ create policy "undo payments you recorded" on public.payments for delete using (
 
 create policy "members see updates" on public.updates for select using (public.is_member(trip_id));
 
+-- Let signed-in people use the tables (the safety rules above still decide
+-- which rows). People who aren't signed in get nothing. Newer Supabase
+-- projects don't hand these out automatically, so we do it here.
+grant usage on schema public to authenticated;
+grant select, insert, delete on public.profiles, public.trips, public.trip_members, public.plan_options,
+  public.plan_votes, public.polls, public.poll_votes, public.messages, public.message_reactions,
+  public.expenses, public.payments, public.updates to authenticated;
+grant update on public.plan_votes, public.poll_votes to authenticated;
+revoke all on public.profiles, public.trips, public.trip_members, public.plan_options,
+  public.plan_votes, public.polls, public.poll_votes, public.messages, public.message_reactions,
+  public.expenses, public.payments, public.updates from anon;
+
 -- Limit which columns people can change directly. Everything else
 -- (roles, plan steps, invite codes) only changes through the actions below.
 revoke update on public.trip_members from anon, authenticated;
