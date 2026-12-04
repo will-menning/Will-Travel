@@ -1,5 +1,5 @@
 // Money helpers: formatting, who owes whom, and payment app links.
-// Will Travel never holds money. It works out the amounts and opens the
+// WayWil never holds money. It works out the amounts and opens the
 // payment app people already use, with the amount filled in.
 import type { Expense, Payment, Person } from '@/state/types';
 

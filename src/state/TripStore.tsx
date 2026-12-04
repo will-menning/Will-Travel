@@ -88,7 +88,7 @@ const TripContext = createContext<TripState | null>(null);
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 const nowIso = () => new Date().toISOString();
-const SAVED_TRIP_KEY = 'will-travel:current-trip';
+const SAVED_TRIP_KEY = 'waywil:current-trip';
 
 function readSavedTrip(): string | null {
   try {

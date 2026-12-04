@@ -1,4 +1,4 @@
--- Will Travel database.
+-- WayWil database.
 -- Paste this whole file into Supabase: SQL Editor > New query > Run.
 -- It is safe to run again: it only adds what is missing.
 --
@@ -169,7 +169,7 @@ create table if not exists public.expenses (
 );
 
 -- A record that one person paid another back (through Venmo, PayPal, cash...).
--- Will Travel never holds the money itself.
+-- WayWil never holds the money itself.
 create table if not exists public.payments (
   id uuid primary key default gen_random_uuid(),
   trip_id uuid not null references public.trips (id) on delete cascade,
@@ -211,8 +211,12 @@ alter table public.updates enable row level security;
 do $$
 declare p record;
 begin
-  -- Start clean so this file can be re-run.
-  for p in select policyname, tablename from pg_policies where schemaname = 'public' loop
+  -- Start clean so this file can be re-run. Only touches this file's own
+  -- tables; rules on any other tables are left alone.
+  for p in select policyname, tablename from pg_policies
+           where schemaname = 'public'
+             and tablename in ('profiles', 'trips', 'trip_members', 'plan_options', 'plan_votes', 'polls',
+                               'poll_votes', 'messages', 'message_reactions', 'expenses', 'payments', 'updates') loop
     execute format('drop policy %I on public.%I', p.policyname, p.tablename);
   end loop;
 end $$;
@@ -243,9 +247,12 @@ create policy "remove own options" on public.plan_options for delete
 -- Votes: one per person per step, and only your own.
 create policy "members see votes" on public.plan_votes for select using (public.is_member(trip_id));
 create policy "cast own vote" on public.plan_votes for insert
-  with check (public.is_member(trip_id) and user_id = auth.uid());
+  with check (public.is_member(trip_id) and user_id = auth.uid()
+              and exists (select 1 from plan_options o where o.id = option_id and o.trip_id = plan_votes.trip_id and o.kind = plan_votes.kind));
 create policy "change own vote" on public.plan_votes for update
-  using (user_id = auth.uid()) with check (user_id = auth.uid() and public.is_member(trip_id));
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid() and public.is_member(trip_id)
+              and exists (select 1 from plan_options o where o.id = option_id and o.trip_id = plan_votes.trip_id and o.kind = plan_votes.kind));
 create policy "remove own vote" on public.plan_votes for delete using (user_id = auth.uid());
 
 create policy "members see polls" on public.polls for select using (public.is_member(trip_id));
@@ -262,7 +269,13 @@ create policy "remove own poll vote" on public.poll_votes for delete using (user
 -- Chat: members read; you can only post as yourself, and only plain messages or polls.
 create policy "members read chat" on public.messages for select using (public.is_member(trip_id));
 create policy "members post" on public.messages for insert
-  with check (public.is_member(trip_id) and user_id = auth.uid() and kind in ('text', 'poll'));
+  with check (
+    public.is_member(trip_id) and user_id = auth.uid()
+    and (
+      (kind = 'text' and poll_id is null)
+      or (kind = 'poll' and exists (select 1 from polls where id = poll_id and polls.trip_id = messages.trip_id))
+    )
+  );
 create policy "delete own message" on public.messages for delete using (user_id = auth.uid());
 
 create policy "members see reactions" on public.message_reactions for select using (public.is_member(trip_id));
@@ -286,6 +299,18 @@ create policy "record your payments" on public.payments for insert
 create policy "undo payments you recorded" on public.payments for delete using (recorded_by = auth.uid());
 
 create policy "members see updates" on public.updates for select using (public.is_member(trip_id));
+
+-- Let signed-in people use the tables (the safety rules above still decide
+-- which rows). People who aren't signed in get nothing. Newer Supabase
+-- projects don't hand these out automatically, so we do it here.
+grant usage on schema public to authenticated;
+grant select, insert, delete on public.profiles, public.trips, public.trip_members, public.plan_options,
+  public.plan_votes, public.polls, public.poll_votes, public.messages, public.message_reactions,
+  public.expenses, public.payments, public.updates to authenticated;
+grant update on public.plan_votes, public.poll_votes to authenticated;
+revoke all on public.profiles, public.trips, public.trip_members, public.plan_options,
+  public.plan_votes, public.polls, public.poll_votes, public.messages, public.message_reactions,
+  public.expenses, public.payments, public.updates from anon;
 
 -- Limit which columns people can change directly. Everything else
 -- (roles, plan steps, invite codes) only changes through the actions below.

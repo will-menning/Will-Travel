@@ -36,7 +36,7 @@ export default function Login() {
         <View style={{ alignItems: 'center', gap: 6 }}>
           <Logo size={72} color={c.accent} stopFill={c.bg} />
           <Text style={{ fontSize: 30, fontWeight: '700', color: c.ink }}>
-            will <Text style={{ color: c.gold }}>travel</Text>
+            Way<Text style={{ color: c.gold }}>Wil</Text>
           </Text>
           <Body muted>Plan group trips without the chaos.</Body>
         </View>

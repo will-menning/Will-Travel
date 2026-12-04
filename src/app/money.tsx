@@ -1,5 +1,5 @@
 // Shared bills: add what you paid for, see who owes whom, and pay back
-// through Venmo, PayPal or Cash App. Will Travel never holds the money.
+// through Venmo, PayPal or Cash App. WayWil never holds the money.
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
@@ -46,7 +46,7 @@ export default function Money() {
           const to = memberById(t.to);
           const iPay = t.from === myId;
           const iGet = t.to === myId;
-          const links = iPay && to ? payLinks(to, t.amount, cur, `Will Travel: ${trip.destination}`) : [];
+          const links = iPay && to ? payLinks(to, t.amount, cur, `WayWil: ${trip.destination}`) : [];
           return (
             <View key={`${t.from}-${t.to}`} style={{ gap: 8, paddingVertical: 8, borderTopWidth: 1, borderTopColor: c.line }}>
               <Row>

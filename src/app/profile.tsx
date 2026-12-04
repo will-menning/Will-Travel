@@ -26,7 +26,7 @@ export default function Profile() {
       </Card>
       <Card>
         <H2>Get paid back</H2>
-        <Body muted>When someone owes you money, Will Travel opens their payment app with your name and the amount filled in. Add any you use. Will Travel never touches the money.</Body>
+        <Body muted>When someone owes you money, WayWil opens their payment app with your name and the amount filled in. Add any you use. WayWil never touches the money.</Body>
         <Field label="Venmo username" placeholder="without the @" autoCapitalize="none" value={f.venmo} onChangeText={set('venmo')} />
         <Field label="PayPal.me name" placeholder="paypal.me/…" autoCapitalize="none" value={f.paypal} onChangeText={set('paypal')} />
         <Field label="Cash App $cashtag" placeholder="without the $" autoCapitalize="none" value={f.cashtag} onChangeText={set('cashtag')} />

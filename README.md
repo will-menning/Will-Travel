@@ -1,8 +1,8 @@
-# Will Travel
+# WayWil
 
 An app that makes planning trips with big groups easy for everyone. Ad-free.
 
-This is the real app version of the Will Travel prototype. It runs on iPhone, Android and the web from one set of code, built with [Expo](https://expo.dev) and React Native. Accounts, trips, the plan, chat and shared bills are saved in a Supabase backend and sync to everyone on the trip instantly. Until the backend is connected, the app runs in **demo mode** on a sample Lisbon trip. To connect it, follow [BACKEND.md](BACKEND.md).
+This is the real app version of the WayWil prototype. It runs on iPhone, Android and the web from one set of code, built with [Expo](https://expo.dev) and React Native. Accounts, trips, the plan, chat and shared bills are saved in a Supabase backend and sync to everyone on the trip instantly. Setup and how it works: [BACKEND.md](BACKEND.md). To look around a sample trip without the backend, set `EXPO_PUBLIC_DEMO=1` in a `.env` file.
 
 ## Try it on your phone
 

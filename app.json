@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Will Travel",
-    "slug": "will-travel",
+    "name": "WayWil",
+    "slug": "waywil",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -26,7 +26,7 @@
       "expo-font",
       "expo-sqlite"
     ],
-    "scheme": "willtravel",
+    "scheme": "waywil",
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
