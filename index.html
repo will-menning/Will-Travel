@@ -339,7 +339,7 @@ footer .word{font-size:1.1rem}
 {
   /* Change the name here and it updates everywhere on the page */
   const BRAND = {first:"way", second:"wil", full:"WayWil"};
-  const CONTACT = "";  /* put the contact email here, e.g. "hello@waywil.com" */
+  const CONTACT = "hello@waywil.com";  /* put the contact email here, e.g. "hello@waywil.com" */
   document.querySelectorAll("[data-contact]").forEach(e=>{if(CONTACT){e.innerHTML="";const a=document.createElement("a");a.href="mailto:"+CONTACT;a.textContent=CONTACT;e.append("Contact: ",a)}});
   document.querySelectorAll("[data-brand-word]").forEach(e=>{e.textContent=BRAND.first;const b=document.createElement("b");b.textContent=BRAND.second;e.append(b)});
   document.querySelectorAll("[data-brand]").forEach(e=>e.textContent=BRAND.full);
