@@ -48,3 +48,11 @@ export function useColors(): Colors {
 
 export const radius = 16;
 export const brand = { teal: '#0B6E69', tealDark: '#08524E', gold: '#F5C65B' };
+
+// Lexend, the brand font. Loaded in src/app/_layout.tsx.
+export const font = {
+  regular: 'Lexend_400Regular',
+  medium: 'Lexend_500Medium',
+  semibold: 'Lexend_600SemiBold',
+  bold: 'Lexend_700Bold',
+};

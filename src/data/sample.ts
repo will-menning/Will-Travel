@@ -163,17 +163,54 @@ export const EXPENSES: Expense[] = [
   { what: 'Tram day passes', amount: 64, paidBy: 'priya' },
 ];
 
-export type Achievement = { id: string; name: string; how: string; icon: string; earned?: string; progress?: string };
+export type BadgeCategory = 'Travel' | 'Team' | 'Explore' | 'Planning';
+export type Achievement = {
+  id: string;
+  name: string;
+  how: string;
+  icon: string;
+  category: BadgeCategory;
+  /** How far along you are, out of `need`. */
+  have: number;
+  need: number;
+  earned?: string;
+};
+// 30 badges, earned only by traveling and doing things with your group.
 export const ACHIEVEMENTS: Achievement[] = [
-  { id: 'ambassador', name: 'Ambassador', how: 'Host a group trip in your home country', icon: 'flag', earned: 'Oct 2026' },
-  { id: 'first', name: 'First Flight', how: 'Check in at an airport with your group', icon: 'airplane', earned: 'Jun 2019' },
-  { id: 'continents', name: 'Three Continents', how: 'Check in on three continents', icon: 'globe', earned: 'Mar 2024' },
-  { id: 'island', name: 'Island Hopper', how: 'Visit three islands on one trip', icon: 'boat', earned: 'Aug 2023' },
-  { id: 'captain', name: 'Team Captain', how: 'Lead your team through all four planning steps', icon: 'people', progress: '1 of 4 steps' },
-  { id: 'guide', name: 'Good Guide', how: 'Send the team directions to a meeting place', icon: 'navigate', progress: 'Not started' },
-  { id: 'square', name: 'Square Deal', how: 'Settle every shared bill on a trip', icon: 'wallet', progress: '0 of 3 bills' },
-  { id: 'hills', name: 'Seven Hills', how: 'Check in at all 7 viewpoints in Lisbon', icon: 'trail-sign', progress: '0 of 7 viewpoints' },
-  { id: 'reviewer', name: 'Trusted Reviewer', how: 'Write 10 helpful place reviews', icon: 'create', progress: '6 of 10 reviews' },
+  // Travel
+  { id: 'first', name: 'First Flight', how: 'Check in at an airport with your group', icon: 'airplane', category: 'Travel', have: 1, need: 1, earned: 'Jun 2019' },
+  { id: 'continents', name: 'Three Continents', how: 'Check in on three continents', icon: 'globe', category: 'Travel', have: 3, need: 3, earned: 'Mar 2024' },
+  { id: 'island', name: 'Island Hopper', how: 'Visit three islands on one trip', icon: 'boat', category: 'Travel', have: 3, need: 3, earned: 'Aug 2023' },
+  { id: 'passport', name: 'Full Passport', how: 'Collect 10 passport stamps', icon: 'book', category: 'Travel', have: 6, need: 10 },
+  { id: 'longhaul', name: 'Long Haul', how: 'Take a flight over 8 hours', icon: 'time', category: 'Travel', have: 1, need: 1, earned: 'Feb 2026' },
+  { id: 'rails', name: 'On the Rails', how: 'Ride a train between two countries', icon: 'train', category: 'Travel', have: 0, need: 1 },
+  { id: 'hemispheres', name: 'Both Halves', how: 'Visit both hemispheres in one year', icon: 'earth', category: 'Travel', have: 1, need: 1, earned: 'Aug 2024' },
+  { id: 'frequent', name: 'Frequent Flyer', how: 'Fly 25 legs with WayWil groups', icon: 'speedometer', category: 'Travel', have: 14, need: 25 },
+  // Team
+  { id: 'ambassador', name: 'Ambassador', how: 'Host a group trip in your home country', icon: 'flag', category: 'Team', have: 1, need: 1, earned: 'Oct 2026' },
+  { id: 'captain', name: 'Team Captain', how: 'Lead your team through all four planning steps', icon: 'people', category: 'Team', have: 1, need: 4 },
+  { id: 'guide', name: 'Good Guide', how: 'Send the team directions to a meeting place', icon: 'navigate', category: 'Team', have: 0, need: 1 },
+  { id: 'square', name: 'Square Deal', how: 'Settle every shared bill on a trip', icon: 'wallet', category: 'Team', have: 0, need: 3 },
+  { id: 'ontime', name: 'Right on Time', how: 'Arrive first to five group meetups', icon: 'alarm', category: 'Team', have: 3, need: 5 },
+  { id: 'bigcrew', name: 'Big Crew', how: 'Travel with a group of 8 or more', icon: 'people-circle', category: 'Team', have: 1, need: 1, earned: 'Jul 2025' },
+  { id: 'recruiter', name: 'Recruiter', how: 'Invite 5 friends who join a trip', icon: 'person-add', category: 'Team', have: 2, need: 5 },
+  { id: 'peacemaker', name: 'Peacemaker', how: 'Start a chat vote that everyone answers', icon: 'checkmark-done', category: 'Team', have: 1, need: 1, earned: 'Nov 2025' },
+  // Explore
+  { id: 'hills', name: 'Seven Hills', how: 'Check in at all 7 viewpoints in Lisbon', icon: 'trail-sign', category: 'Explore', have: 0, need: 7 },
+  { id: 'reviewer', name: 'Trusted Reviewer', how: 'Write 10 helpful place reviews', icon: 'create', category: 'Explore', have: 6, need: 10 },
+  { id: 'foodie', name: 'Local Table', how: 'Eat at 10 places locals recommend', icon: 'restaurant', category: 'Explore', have: 7, need: 10 },
+  { id: 'museum', name: 'Culture Club', how: 'Visit 5 museums with your group', icon: 'business', category: 'Explore', have: 5, need: 5, earned: 'Jul 2025' },
+  { id: 'summit', name: 'Summit', how: 'Reach a peak or lookout over 1,000 m', icon: 'triangle', category: 'Explore', have: 0, need: 1 },
+  { id: 'walker', name: 'City Walker', how: 'Walk 50 km on trips', icon: 'walk', category: 'Explore', have: 31, need: 50 },
+  { id: 'sunrise', name: 'Early Bird', how: 'Check in somewhere before 7 AM', icon: 'sunny', category: 'Explore', have: 0, need: 1 },
+  { id: 'photo', name: 'Memory Maker', how: 'Share 50 photos in trip chats', icon: 'camera', category: 'Explore', have: 50, need: 50, earned: 'Apr 2025' },
+  // Planning
+  { id: 'dates', name: 'Date Setter', how: 'Get the whole group to agree on dates', icon: 'calendar', category: 'Planning', have: 1, need: 1, earned: 'Sep 2026' },
+  { id: 'deal', name: 'Deal Finder', how: 'Book a flight under the group budget', icon: 'pricetag', category: 'Planning', have: 0, need: 1 },
+  { id: 'roof', name: 'Roof Overhead', how: 'Book lodging for the whole group', icon: 'bed', category: 'Planning', have: 0, need: 1 },
+  { id: 'budget', name: 'On Budget', how: 'Finish a trip under its planned budget', icon: 'cash', category: 'Planning', have: 0, need: 1 },
+  { id: 'itinerary', name: 'Day Planner', how: 'Plan every day of a trip in the calendar', icon: 'list', category: 'Planning', have: 4, need: 6 },
+  { id: 'host3', name: 'Seasoned Host', how: 'Host three trips', icon: 'ribbon', category: 'Planning', have: 1, need: 3 },
 ];
 
 export const STAMPS: { city: string; country: string; when: string }[] = [
