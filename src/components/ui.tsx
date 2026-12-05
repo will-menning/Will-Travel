@@ -1,7 +1,7 @@
 // Small building blocks reused on every screen.
 import Ionicons from '@expo/vector-icons/Ionicons';
-import type { ComponentProps, ReactNode } from 'react';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
+import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
+import { Alert, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
 import { useTrip } from '@/state/TripStore';
 import { radius, useColors } from '@/theme';
 
@@ -219,3 +219,64 @@ const styles = StyleSheet.create({
   },
   iconBox: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
 });
+
+/**
+ * A "are you sure?" box that works on phones and on the web
+ * (the phone's built-in alert doesn't show buttons on the web).
+ * If `typeToConfirm` is set, the person must type that word first.
+ */
+export function ConfirmDialog({
+  visible,
+  title,
+  message,
+  confirmLabel,
+  typeToConfirm,
+  busy,
+  onConfirm,
+  onCancel,
+}: {
+  visible: boolean;
+  title: string;
+  message: string;
+  confirmLabel: string;
+  typeToConfirm?: string;
+  busy?: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const c = useColors();
+  const [typed, setTyped] = useState('');
+  useEffect(() => {
+    if (!visible) setTyped('');
+  }, [visible]);
+  const ready = !typeToConfirm || typed.trim().toLowerCase() === typeToConfirm.trim().toLowerCase();
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
+      <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 24 }}>
+        <View accessibilityRole="alert" style={{ backgroundColor: c.surface, borderRadius: radius, padding: 20, gap: 14, maxWidth: 420, width: '100%', alignSelf: 'center' }}>
+          <Text style={[styles.h2, { color: c.ink }]}>{title}</Text>
+          <Text style={{ color: c.ink, fontSize: 16, lineHeight: 23 }}>{message}</Text>
+          {typeToConfirm ? (
+            <Field
+              label={`Type ${typeToConfirm} to confirm`}
+              placeholder={typeToConfirm}
+              value={typed}
+              onChangeText={setTyped}
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            disabled={!ready || busy}
+            onPress={onConfirm}
+            style={[styles.btn, { backgroundColor: c.danger, borderColor: c.danger, opacity: !ready || busy ? 0.5 : 1 }]}
+          >
+            <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>{busy ? 'Working…' : confirmLabel}</Text>
+          </Pressable>
+          <Button label="Cancel" ghost onPress={onCancel} />
+        </View>
+      </View>
+    </Modal>
+  );
+}

@@ -3,7 +3,7 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Avatar, Body, Button, Card, Chip, Eyebrow, Field, H2, Row, SampleBanner, Screen, attempt } from '@/components/ui';
+import { Avatar, Body, Button, Card, Chip, ConfirmDialog, Eyebrow, Field, H2, Row, SampleBanner, Screen, attempt } from '@/components/ui';
 import { datesLabel, isIsoDate, nightsBetween } from '@/lib/dates';
 import { money, settleUp } from '@/lib/money';
 import { STEP_KINDS, STEP_NAMES, useTrip, type OptionKind, type PlanOption } from '@/state/TripStore';
@@ -145,6 +145,39 @@ function OptionList({ kind, step }: { kind: OptionKind; step: number }) {
   );
 }
 
+function DeleteTrip() {
+  const { trip, deleteTrip, isMainOrganizer, members } = useTrip();
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  if (!trip || !isMainOrganizer) return null;
+  const others = members.length - 1;
+  return (
+    <Card>
+      <H2>Delete this trip</H2>
+      <Body muted>Removes the trip for everyone, including the plan, votes, chat and shared bills. This can’t be undone.</Body>
+      <Button label="Delete trip" icon="trash" ghost onPress={() => setAsking(true)} />
+      <ConfirmDialog
+        visible={asking}
+        title={`Delete ${trip.destination}?`}
+        message={`This permanently deletes the trip${others > 0 ? ` for you and ${others} ${others === 1 ? 'other person' : 'other people'}` : ''}: the plan, votes, chat, polls and shared bills. It can’t be undone.`}
+        typeToConfirm="delete"
+        confirmLabel="Yes, delete this trip"
+        busy={busy}
+        onCancel={() => setAsking(false)}
+        onConfirm={async () => {
+          setBusy(true);
+          const ok = await attempt(() => deleteTrip(trip.id), 'Couldn’t delete the trip');
+          setBusy(false);
+          if (ok) {
+            setAsking(false);
+            router.replace('/');
+          }
+        }}
+      />
+    </Card>
+  );
+}
+
 export default function Plan() {
   const c = useColors();
   const { trip, steps, options, members, expenses, payments, confirmStep, isOrganizer, myId } = useTrip();
@@ -246,6 +279,8 @@ export default function Plan() {
           ) : null}
         </View>
       )}
+
+      <DeleteTrip />
 
       <SampleBanner />
     </Screen>
