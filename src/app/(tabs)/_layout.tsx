@@ -2,6 +2,7 @@
 import { Redirect, router } from 'expo-router';
 import { Tabs } from 'expo-router/tabs';
 import { Pressable, View, Text } from 'react-native';
+import { HeaderLogo } from '@/components/HeaderLogo';
 import { Ionicons, type IconName } from '@/components/ui';
 import { useTrip } from '@/state/TripStore';
 import { useColors } from '@/theme';
@@ -68,6 +69,7 @@ export default function TabsLayout() {
         headerStyle: { backgroundColor: c.surface },
         headerTintColor: c.ink,
         headerTitleStyle: { fontWeight: '700' },
+        headerLeft: () => <HeaderLogo />,
         headerRight: () => <HeaderButtons />,
         tabBarActiveTintColor: c.accent,
         tabBarInactiveTintColor: c.muted,
