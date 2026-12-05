@@ -7,6 +7,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { Ionicons, type IconName } from '@/components/ui';
 import { ACHIEVEMENTS, STAMPS, type Achievement, type BadgeCategory } from '@/data/sample';
 import { usePref } from '@/lib/prefs';
+import { useTrickBadge } from '@/state/logoTricks';
 import { pickPhoto, removePhoto, usePhotos } from '@/state/photos';
 import { useTrip } from '@/state/TripStore';
 import { brand, font, radius, useColors, type Colors } from '@/theme';
@@ -33,19 +34,21 @@ export default function Me() {
   const [photoMenu, setPhotoMenu] = useState(false);
   const [filter, setFilter] = useState<Filter>('All');
 
+  const trickBadge = useTrickBadge();
+  const ALL = useMemo(() => [...ACHIEVEMENTS, trickBadge], [trickBadge]);
   const cover = COVERS.find((x) => x.id === savedCover) ?? COVERS[0];
   const coverId = cover.id;
-  const earned = ACHIEVEMENTS.filter(isEarned);
+  const earned = ALL.filter(isEarned);
   const countries = new Set(STAMPS.map((s) => s.country)).size;
   const home = [me?.city, me?.country].filter(Boolean).join(', ');
   const avatarColor = memberById(myId)?.color ?? brand.teal;
 
   const badges = useMemo(() => {
-    if (filter === 'All') return ACHIEVEMENTS;
-    if (filter === 'Earned') return ACHIEVEMENTS.filter(isEarned);
-    if (filter === 'In progress') return ACHIEVEMENTS.filter((a) => !a.earned && a.have > 0);
-    return ACHIEVEMENTS.filter((a) => a.category === (filter as BadgeCategory));
-  }, [filter]);
+    if (filter === 'All') return ALL;
+    if (filter === 'Earned') return ALL.filter(isEarned);
+    if (filter === 'In progress') return ALL.filter((a) => !a.earned && a.have > 0);
+    return ALL.filter((a) => a.category === (filter as BadgeCategory));
+  }, [filter, ALL]);
 
   const t = text(c);
 
@@ -172,9 +175,9 @@ export default function Me() {
       </ScrollView>
 
       {/* Badges */}
-      <SectionHeader title="Badges" note={`${earned.length} of ${ACHIEVEMENTS.length} earned`} t={t} />
+      <SectionHeader title="Badges" note={`${earned.length} of ${ALL.length} earned`} t={t} />
       <View style={{ paddingHorizontal: 20, gap: 12 }}>
-        <Bar value={earned.length / ACHIEVEMENTS.length} color={c.gold} track={c.line} height={8} />
+        <Bar value={earned.length / ALL.length} color={c.gold} track={c.line} height={8} />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} style={{ marginHorizontal: -20 }}>
           <View style={{ width: 12 }} />
           {FILTERS.map((f) => {

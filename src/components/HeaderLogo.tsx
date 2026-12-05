@@ -1,98 +1,75 @@
 // The Route W logo in the top-left corner. Tap it to go Home. Every tap plays a
-// different trick (hop and spin, wobble, take-off, flip, bounce, heartbeat) and,
-// like the loading screen, shows a little travel joke beside it.
+// different trick, and finding all of them earns the "Logo Trickster" badge.
 import { router } from 'expo-router';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Animated, Easing, Pressable, View } from 'react-native';
-import { Text } from '@/components/Text';
-import { Logo } from '@/components/Logo';
-import { LOADING_JOKES } from '@/data/sample';
-import { useColors } from '@/theme';
+import { useRef } from 'react';
+import { Animated, Easing, Pressable } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
+import { sawTrick, unseenTricks, TRICK_COUNT } from '@/state/logoTricks';
+import { brand, useColors } from '@/theme';
 
-const native = true;
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-// A tiny store so the joke can show as a bubble under the header, above the screen.
-let currentJoke: { text: string; at: number } | null = null;
-const listeners = new Set<() => void>();
-function showLogoJoke(text: string) {
-  currentJoke = { text, at: Date.now() };
-  listeners.forEach((l) => l());
-}
-const subscribe = (l: () => void) => {
-  listeners.add(l);
-  return () => listeners.delete(l);
-};
-
-/** The joke bubble. Put it once over the tab screens. */
-export function LogoJoke() {
-  const c = useColors();
-  const joke = useSyncExternalStore(subscribe, () => currentJoke, () => currentJoke);
-  const fade = useRef(new Animated.Value(0)).current;
-  const [text, setText] = useState<string | null>(null);
-  useEffect(() => {
-    if (!joke) return;
-    setText(joke.text);
-    fade.setValue(0);
-    Animated.timing(fade, { toValue: 1, duration: 200, useNativeDriver: native }).start();
-    const t = setTimeout(() => Animated.timing(fade, { toValue: 0, duration: 250, useNativeDriver: native }).start(() => setText(null)), 2400);
-    return () => clearTimeout(t);
-  }, [joke, fade]);
-  if (!text) return null;
-  return (
-    <Animated.View
-      pointerEvents="none"
-      accessibilityLiveRegion="polite"
-      style={{
-        position: 'absolute', left: 12, top: 6, maxWidth: 300, backgroundColor: c.accent, borderRadius: 12,
-        paddingHorizontal: 12, paddingVertical: 8, opacity: fade,
-        transform: [{ translateY: fade.interpolate({ inputRange: [0, 1], outputRange: [-6, 0] }) }],
-        shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 4,
-      }}
-    >
-      <Text style={{ color: c.onAccent, fontSize: 14 }}>{text}</Text>
-    </Animated.View>
-  );
-}
+const ROUTE = 'M16 32 L33 71 L50 39 L67 71 L82 32';
+const ROUTE_LENGTH = 160;
+const STOPS: [number, number][] = [[33, 71], [50, 39], [67, 71]];
 const ease = Easing.out(Easing.cubic);
 
 export function HeaderLogo() {
   const c = useColors();
+  // Moves of the whole logo (these run on the native thread).
   const x = useRef(new Animated.Value(0)).current;
   const y = useRef(new Animated.Value(0)).current;
   const s = useRef(new Animated.Value(1)).current;
-  const r = useRef(new Animated.Value(0)).current; // turns, 1 = 360deg
-  const fy = useRef(new Animated.Value(0)).current; // flip, 1 = 360deg around the vertical axis
+  const r = useRef(new Animated.Value(0)).current; // turns
+  const fy = useRef(new Animated.Value(0)).current; // flip turns
+  // Changes inside the drawing (these can't use the native driver).
+  const draw = useRef(new Animated.Value(0)).current; // 0 = drawn, 1 = hidden
+  const dotX = useRef(new Animated.Value(84)).current;
+  const dotY = useRef(new Animated.Value(29)).current;
+  const dotR = useRef(new Animated.Value(10)).current;
   const last = useRef(-1);
 
-  const to = (v: Animated.Value, toValue: number, duration: number, easing = ease) =>
+  const t = (v: Animated.Value, toValue: number, duration: number, easing = ease, native = true) =>
     Animated.timing(v, { toValue, duration, easing, useNativeDriver: native });
+  const svg = (v: Animated.Value, toValue: number, duration: number, easing = ease) => t(v, toValue, duration, easing, false);
 
   const tricks: (() => Animated.CompositeAnimation)[] = [
-    // Hop and spin, like a trip taking off.
+    // 0. Hop and spin.
     () => Animated.parallel([
-      Animated.sequence([to(y, -8, 220), to(y, 0, 380, Easing.bounce)]),
-      Animated.sequence([to(s, 1.18, 220), to(s, 1, 380)]),
-      to(r, 1, 650),
+      Animated.sequence([t(y, -8, 220), t(y, 0, 380, Easing.bounce)]),
+      Animated.sequence([t(s, 1.18, 220), t(s, 1, 380)]),
+      t(r, 1, 650),
     ]),
-    // Wobble no-no-no.
-    () => Animated.sequence([to(r, 0.04, 90), to(r, -0.04, 120), to(r, 0.03, 110), to(r, -0.02, 100), to(r, 0, 90)]),
-    // Take off to the right and land back from the left.
+    // 1. Wobble.
+    () => Animated.sequence([t(r, 0.04, 90), t(r, -0.04, 120), t(r, 0.03, 110), t(r, -0.02, 100), t(r, 0, 90)]),
+    // 2. Take off to the right and land back from the left.
     () => Animated.sequence([
-      Animated.parallel([to(x, 40, 280, Easing.in(Easing.cubic)), to(y, -14, 280), to(s, 0.6, 280)]),
-      Animated.parallel([to(x, -40, 0), to(y, 0, 0)]),
-      Animated.parallel([to(x, 0, 360), to(s, 1, 360)]),
+      Animated.parallel([t(x, 40, 280, Easing.in(Easing.cubic)), t(y, -14, 280), t(s, 0.6, 280)]),
+      Animated.parallel([t(x, -40, 0), t(y, 0, 0)]),
+      Animated.parallel([t(x, 0, 360), t(s, 1, 360)]),
     ]),
-    // Passport flip.
-    () => to(fy, 1, 700, Easing.inOut(Easing.cubic)),
-    // Three little bounces, one per stop on the route.
-    () => Animated.sequence([to(y, -6, 120), to(y, 0, 120), to(y, -9, 130), to(y, 0, 130), to(y, -12, 150), to(y, 0, 260, Easing.bounce)]),
-    // Heartbeat.
-    () => Animated.sequence([to(s, 1.25, 120), to(s, 0.95, 120), to(s, 1.2, 120), to(s, 1, 220)]),
+    // 3. Passport flip.
+    () => t(fy, 1, 700, Easing.inOut(Easing.cubic)),
+    // 4. Three bounces, one per stop.
+    () => Animated.sequence([t(y, -6, 120), t(y, 0, 120), t(y, -9, 130), t(y, 0, 130), t(y, -12, 150), t(y, 0, 260, Easing.bounce)]),
+    // 5. Heartbeat.
+    () => Animated.sequence([t(s, 1.25, 120), t(s, 0.95, 120), t(s, 1.2, 120), t(s, 1, 220)]),
+    // 6. The route draws itself again, like the loading screen.
+    () => Animated.sequence([svg(draw, 1, 0), svg(draw, 0, 900, Easing.inOut(Easing.quad))]),
+    // 7. The gold destination dot travels the whole route and back home.
+    () => {
+      const path: [number, number][] = [[16, 32], ...STOPS, [84, 29]];
+      const legs = path.map(([px, py]) => Animated.parallel([svg(dotX, px, 170, Easing.inOut(Easing.quad)), svg(dotY, py, 170, Easing.inOut(Easing.quad))]));
+      return Animated.sequence([svg(dotR, 7, 120), ...legs, svg(dotR, 13, 120), svg(dotR, 10, 160)]);
+    },
   ];
 
   const play = () => {
-    let pick = Math.floor(Math.random() * tricks.length);
-    if (pick === last.current) pick = (pick + 1) % tricks.length;
+    // Show a trick you haven't seen yet when there is one, so the badge is reachable.
+    const fresh = unseenTricks();
+    let pick = fresh.length ? fresh[Math.floor(Math.random() * fresh.length)] : Math.floor(Math.random() * TRICK_COUNT);
+    if (pick === last.current && !fresh.length) pick = (pick + 1) % TRICK_COUNT;
     last.current = pick;
     [x, y, r, fy].forEach((v) => v.setValue(0));
     s.setValue(1);
@@ -100,29 +77,44 @@ export function HeaderLogo() {
       r.setValue(0);
       fy.setValue(0);
     });
-
-    showLogoJoke(LOADING_JOKES[Math.floor(Math.random() * LOADING_JOKES.length)]);
+    sawTrick(pick);
   };
 
   const rotate = r.interpolate({ inputRange: [-1, 1], outputRange: ['-360deg', '360deg'] });
   const rotateY = fy.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
+  const dashOffset = draw.interpolate({ inputRange: [0, 1], outputRange: [0, ROUTE_LENGTH] });
+  const stopsOpacity = draw.interpolate({ inputRange: [0, 0.3, 1], outputRange: [1, 0.2, 0] });
 
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="WayWil, go to Home"
-        hitSlop={8}
-        onPress={() => {
-          play();
-          router.navigate('/');
-        }}
-        style={({ pressed }) => ({ marginLeft: 12, opacity: pressed ? 0.85 : 1 })}
-      >
-        <Animated.View style={{ transform: [{ translateX: x }, { translateY: y }, { scale: s }, { rotate }, { perspective: 400 }, { rotateY }] }}>
-          <Logo size={34} color={c.accent} stopFill={c.surface} />
-        </Animated.View>
-      </Pressable>
-    </View>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="WayWil, go to Home"
+      hitSlop={8}
+      onPress={() => {
+        play();
+        router.navigate('/');
+      }}
+      style={({ pressed }) => ({ marginLeft: 12, opacity: pressed ? 0.85 : 1 })}
+    >
+      <Animated.View style={{ transform: [{ translateX: x }, { translateY: y }, { scale: s }, { rotate }, { perspective: 400 }, { rotateY }] }}>
+        <Svg width={34} height={34} viewBox="0 0 100 100">
+          <AnimatedPath
+            d={ROUTE}
+            fill="none"
+            stroke={c.accent}
+            strokeWidth={9}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeDasharray={`${ROUTE_LENGTH} ${ROUTE_LENGTH}`}
+            strokeDashoffset={dashOffset}
+          />
+          <Circle cx={16} cy={32} r={7.5} fill={c.accent} />
+          {STOPS.map(([cx, cy]) => (
+            <AnimatedCircle key={cx} cx={cx} cy={cy} r={6} fill={c.surface} stroke={c.accent} strokeWidth={4.5} opacity={stopsOpacity} />
+          ))}
+          <AnimatedCircle cx={dotX} cy={dotY} r={dotR} fill={brand.gold} />
+        </Svg>
+      </Animated.View>
+    </Pressable>
   );
 }
