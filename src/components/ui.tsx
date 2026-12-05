@@ -1,8 +1,9 @@
 // Small building blocks reused on every screen.
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
-import { Alert, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
+import { Alert, Image, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
 import { Text } from '@/components/Text';
+import { usePhotos } from '@/state/photos';
 import { useTrip } from '@/state/TripStore';
 import { font, radius, useColors } from '@/theme';
 
@@ -87,8 +88,13 @@ export function Button({ label, onPress, icon, ghost, disabled }: ButtonProps) {
 }
 
 export function Avatar({ id, size = 40, name, color }: { id: string | null | undefined; size?: number; name?: string; color?: string }) {
-  const m = useTrip().memberById(id);
+  const { memberById, myId } = useTrip();
+  const m = memberById(id);
   const label = name ?? m?.name ?? '?';
+  const photo = usePhotos().avatar;
+  if (photo && id && id === myId) {
+    return <Image source={{ uri: photo }} style={{ width: size, height: size, borderRadius: size / 2 }} accessibilityLabel={label} />;
+  }
   return (
     <View
       style={{

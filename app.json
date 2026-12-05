@@ -24,7 +24,13 @@
     "plugins": [
       "expo-router",
       "expo-font",
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "WayWil uses your photos so you can set a profile picture and cover."
+        }
+      ]
     ],
     "scheme": "waywil",
     "splash": {

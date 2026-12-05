@@ -1,12 +1,13 @@
 // Profile: a cover with your photo and home, travel stats, passport stamps, and 30 badges.
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, View, type TextStyle } from 'react-native';
+import { Image, Pressable, ScrollView, View, type TextStyle } from 'react-native';
 import { Text } from '@/components/Text';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { Ionicons, type IconName } from '@/components/ui';
 import { ACHIEVEMENTS, STAMPS, type Achievement, type BadgeCategory } from '@/data/sample';
 import { usePref } from '@/lib/prefs';
+import { pickPhoto, removePhoto, usePhotos } from '@/state/photos';
 import { useTrip } from '@/state/TripStore';
 import { brand, font, radius, useColors, type Colors } from '@/theme';
 
@@ -28,6 +29,8 @@ export default function Me() {
   const { myName, signOut, me, myId, trips, memberById } = useTrip();
   const [savedCover, setCoverId] = usePref<string>('waywil:cover', 'teal');
   const [picking, setPicking] = useState(false);
+  const photos = usePhotos();
+  const [photoMenu, setPhotoMenu] = useState(false);
   const [filter, setFilter] = useState<Filter>('All');
 
   const cover = COVERS.find((x) => x.id === savedCover) ?? COVERS[0];
@@ -50,7 +53,11 @@ export default function Me() {
     <ScrollView style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={{ paddingBottom: 48 }}>
       {/* Cover */}
       <View style={{ height: 150, backgroundColor: cover.bg, overflow: 'hidden' }}>
-        <CoverRoutes line={cover.line} dot={cover.dot} />
+        {photos.cover ? (
+          <Image source={{ uri: photos.cover }} style={{ position: 'absolute', width: '100%', height: '100%' }} resizeMode="cover" accessibilityIgnoresInvertColors />
+        ) : (
+          <CoverRoutes line={cover.line} dot={cover.dot} />
+        )}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Change cover background"
@@ -73,21 +80,42 @@ export default function Me() {
               accessibilityRole="button"
               accessibilityLabel={`${x.name} cover`}
               accessibilityState={{ selected: x.id === coverId }}
-              onPress={() => { setCoverId(x.id); setPicking(false); }}
-              style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: x.bg, borderWidth: 3, borderColor: x.id === coverId ? c.ink : c.surface }}
+              onPress={() => { setCoverId(x.id); removePhoto('cover'); setPicking(false); }}
+              style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: x.bg, borderWidth: 3, borderColor: !photos.cover && x.id === coverId ? c.ink : c.surface }}
             />
           ))}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Use a photo as your cover"
+            onPress={async () => { if (await pickPhoto('cover')) setPicking(false); }}
+            style={{ height: 34, borderRadius: 17, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.surface, borderWidth: photos.cover ? 3 : 1, borderColor: photos.cover ? c.ink : c.line }}
+          >
+            <Ionicons name="image-outline" size={16} color={c.ink} />
+            <Text style={{ color: c.ink, fontFamily: font.medium, fontSize: 13 }}>Photo</Text>
+          </Pressable>
         </View>
       )}
 
       {/* Identity */}
       <View style={{ paddingHorizontal: 20, marginTop: picking ? -8 : -48, gap: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
-          <View style={{ width: 104, height: 104, borderRadius: 52, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
-            <View style={{ width: 94, height: 94, borderRadius: 47, backgroundColor: avatarColor, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: '#fff', fontFamily: font.semibold, fontSize: 40 }}>{(myName || '?').slice(0, 1)}</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={photos.avatar ? 'Change or remove your profile photo' : 'Add a profile photo'}
+            onPress={() => (photos.avatar ? setPhotoMenu((x) => !x) : pickPhoto('avatar'))}
+            style={{ width: 104, height: 104, borderRadius: 52, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}
+          >
+            {photos.avatar ? (
+              <Image source={{ uri: photos.avatar }} style={{ width: 94, height: 94, borderRadius: 47 }} accessibilityIgnoresInvertColors />
+            ) : (
+              <View style={{ width: 94, height: 94, borderRadius: 47, backgroundColor: avatarColor, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ color: '#fff', fontFamily: font.semibold, fontSize: 40 }}>{(myName || '?').slice(0, 1)}</Text>
+              </View>
+            )}
+            <View style={{ position: 'absolute', right: 4, bottom: 4, width: 30, height: 30, borderRadius: 15, backgroundColor: c.accent, borderWidth: 3, borderColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="camera" size={14} color={c.onAccent} />
             </View>
-          </View>
+          </Pressable>
           <Pressable
             accessibilityRole="button"
             onPress={() => router.push('/profile')}
@@ -101,6 +129,16 @@ export default function Me() {
           </Pressable>
         </View>
 
+        {photoMenu && photos.avatar && (
+          <View style={{ flexDirection: 'row', gap: 16 }}>
+            <Pressable accessibilityRole="button" onPress={async () => { if (await pickPhoto('avatar')) setPhotoMenu(false); }}>
+              <Text style={{ color: c.accent, fontFamily: font.semibold, fontSize: 15 }}>Choose a new photo</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => { removePhoto('avatar'); setPhotoMenu(false); }}>
+              <Text style={{ color: c.danger, fontFamily: font.semibold, fontSize: 15 }}>Remove photo</Text>
+            </Pressable>
+          </View>
+        )}
         <View style={{ gap: 4 }}>
           <Text style={t.name}>{myName}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
