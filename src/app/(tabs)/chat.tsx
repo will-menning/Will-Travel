@@ -14,7 +14,7 @@ function PollCard({ poll }: { poll: Poll }) {
   const total = poll.options.reduce((a, o) => a + o.voters.length, 0);
   return (
     <View style={{ borderWidth: 2, borderColor: c.gold, backgroundColor: c.goldSoft, borderRadius: 16, padding: 14, gap: 10 }}>
-      <Text style={{ color: c.ink, fontWeight: '700', fontSize: 17 }}>📊 {poll.question}</Text>
+      <Text style={{ color: c.ink, fontWeight: '700', fontSize: 17 }}>{poll.question}</Text>
       <Text style={{ color: c.muted }}>Poll by {memberById(poll.by)?.name ?? 'someone'}{poll.closes ? ` · closes ${poll.closes}` : ''}</Text>
       {poll.options.map((o, i) => {
         const mine = o.voters.includes(myId);
