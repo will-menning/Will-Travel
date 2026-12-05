@@ -3,7 +3,8 @@ import { Redirect, router } from 'expo-router';
 import { Tabs } from 'expo-router/tabs';
 import { Pressable, View } from 'react-native';
 import { Text } from '@/components/Text';
-import { HeaderLogo } from '@/components/HeaderLogo';
+import { HeaderLogo, LogoJoke } from '@/components/HeaderLogo';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons, type IconName } from '@/components/ui';
 import { useTrip } from '@/state/TripStore';
 import { font, useColors } from '@/theme';
@@ -60,11 +61,13 @@ function HeaderButtons() {
 export default function TabsLayout() {
   const c = useColors();
   const { ready, signedIn, needsProfile } = useTrip();
+  const insets = useSafeAreaInsets();
   if (!ready) return <View style={{ flex: 1, backgroundColor: c.bg }} />;
   if (!signedIn) return <Redirect href="/login" />;
   if (needsProfile) return <Redirect href="/profile" />;
 
   return (
+    <View style={{ flex: 1 }}>
     <Tabs
       screenOptions={{
         headerStyle: { backgroundColor: c.surface },
@@ -89,5 +92,9 @@ export default function TabsLayout() {
         />
       ))}
     </Tabs>
+      <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: insets.top + 62 }}>
+        <LogoJoke />
+      </View>
+    </View>
   );
 }
