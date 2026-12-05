@@ -17,7 +17,7 @@ export default function Me() {
         <Avatar id={myId} size={84} name={myName} />
         <View style={{ flex: 1 }}>
           <H1>{myName}</H1>
-          <Body muted>🏠 {[me?.city, me?.country].filter(Boolean).join(', ') || 'Add your home in your profile'}</Body>
+          <Body muted>{[me?.city, me?.country].filter(Boolean).join(', ') || 'Add your home in your profile'}</Body>
         </View>
       </Row>
 

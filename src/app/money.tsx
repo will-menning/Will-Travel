@@ -41,7 +41,7 @@ export default function Money() {
 
       <Card>
         <H2>Settle up</H2>
-        {transfers.length === 0 && <Body muted>Everyone is square. 🎉</Body>}
+        {transfers.length === 0 && <Body muted>Everyone is square.</Body>}
         {transfers.map((t) => {
           const to = memberById(t.to);
           const iPay = t.from === myId;

@@ -16,7 +16,7 @@ export default function Home() {
   if (!trip) {
     return (
       <Screen>
-        <Body muted>Hi {myName} 👋</Body>
+        <Body muted>Hi {myName}</Body>
         <Card>
           <H2>No trips yet</H2>
           <Body muted>Start a trip and invite your group, or join one with the code a friend sent you.</Body>
@@ -42,7 +42,7 @@ export default function Home() {
 
   return (
     <Screen>
-      <Body muted>Hi {myName} 👋</Body>
+      <Body muted>Hi {myName}</Body>
 
       <View style={{ backgroundColor: brand.teal, borderRadius: 18, padding: 18, gap: 12 }}>
         <Text style={{ color: '#fff', opacity: 0.9, fontWeight: '700', letterSpacing: 1, fontSize: 13 }}>
