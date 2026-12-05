@@ -1,6 +1,7 @@
 // Home: the next trip, its countdown, and shortcuts.
 import { router } from 'expo-router';
-import { Pressable, Share, Text, View } from 'react-native';
+import { Pressable, Share, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { Avatar, Body, Button, Card, Eyebrow, H2, Ionicons, ListItem, Row, SampleBanner, Screen, type IconName } from '@/components/ui';
 import { datesLabel } from '@/lib/dates';
 import { STEP_NAMES, useTrip } from '@/state/TripStore';
@@ -37,6 +38,7 @@ export default function Home() {
     { label: 'Shared bills', sub: 'Who owes whom', icon: 'wallet', go: () => router.push('/money') },
     { label: 'New trip', sub: 'Start or join one', icon: 'add-circle', go: () => router.push('/host') },
     { label: 'Find flights', sub: 'Best prices for everyone', icon: 'airplane', go: () => router.push('/flights') },
+    { label: 'Discover places', sub: 'Top-rated, with booking', icon: 'compass', go: () => router.push('/places') },
     { label: 'Map', sub: 'Where everyone is', icon: 'map', go: () => router.push('/map') },
   ];
 
@@ -124,7 +126,7 @@ export default function Home() {
               borderWidth: 1,
               borderRadius: radius,
               padding: 14,
-              justifyContent: 'space-between',
+              gap: 10,
             }}
           >
             <Ionicons name={t.icon} size={26} color={c.accent} />

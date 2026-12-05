@@ -1,6 +1,7 @@
 // The opening screen: logo, name, and a few random travel jokes.
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
+import { Text } from '@/components/Text';
 import { LOADING_DONE, LOADING_JOKES } from '@/data/sample';
 import { brand } from '@/theme';
 import { Logo } from './Logo';

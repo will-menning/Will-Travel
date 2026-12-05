@@ -1,9 +1,11 @@
 // Find flights: real fares from Google Flights for you and the whole group,
 // with plain advice on whether to book now, and price watching.
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { FlightCard, PriceHistory } from '@/components/FlightCard';
-import { Avatar, Body, Button, Card, Eyebrow, H2, Row, Screen } from '@/components/ui';
+import { DateRangePicker } from '@/components/DateRangePicker';
+import { Avatar, Body, Button, Card, Eyebrow, Field, H2, Notice, Row, Screen } from '@/components/ui';
 import {
   airportFor,
   clock,
@@ -93,11 +95,7 @@ export default function Flights() {
         <Eyebrow>Flights{trip ? ` to ${trip.destination}` : ''}</Eyebrow>
         <H2>{trip?.startDate && trip.endDate ? datesLabel(trip.startDate, trip.endDate) : 'Pick your dates'}</H2>
         {!flightsLive && (
-          <View style={{ borderLeftWidth: 5, borderLeftColor: c.gold, backgroundColor: c.goldSoft, padding: 10, borderRadius: 8 }}>
-            <Text style={{ color: c.ink, fontSize: 14 }}>
-              Sample prices. Real Google Flights prices appear once the flight search key is added.
-            </Text>
-          </View>
+          <Notice>These are sample prices for now. Live Google Flights prices are coming soon.</Notice>
         )}
       </View>
 
@@ -126,44 +124,28 @@ export default function Flights() {
       {tab === 'mine' && (
         <View style={{ gap: 14 }}>
           <Card>
-            <Body bold>Flying from</Body>
-            <TextInput
+            <Field
+              label="Flying from"
               value={from}
               onChangeText={setFrom}
               autoCapitalize="characters"
               maxLength={3}
               placeholder="Airport code, like BOS"
-              placeholderTextColor={c.muted}
               accessibilityLabel="Airport you fly from"
-              style={{ borderWidth: 1, borderColor: c.line, borderRadius: 12, padding: 12, fontSize: 18, color: c.ink, backgroundColor: c.bg }}
             />
-            <Body bold>Flying to</Body>
-            <TextInput
+            <Field
+              label="Flying to"
               value={to}
               onChangeText={setTo}
               autoCapitalize="characters"
               maxLength={3}
               placeholder="Airport code, like LIS"
-              placeholderTextColor={c.muted}
               accessibilityLabel="Airport you fly to"
-              style={{ borderWidth: 1, borderColor: c.line, borderRadius: 12, padding: 12, fontSize: 18, color: c.ink, backgroundColor: c.bg }}
             />
             {(!trip?.startDate || !trip.endDate) && (
               <>
-                <Body bold>Leave and come back (YYYY-MM-DD)</Body>
-                <Row style={{ gap: 8 }}>
-                  {[[depart, setDepart, 'Leave'], [ret, setRet, 'Return']].map(([v, set, label]) => (
-                    <TextInput
-                      key={label as string}
-                      value={v as string}
-                      onChangeText={set as (t: string) => void}
-                      placeholder={label === 'Leave' ? '2027-05-11' : '2027-05-18'}
-                      placeholderTextColor={c.muted}
-                      accessibilityLabel={`${label} date`}
-                      style={{ flex: 1, borderWidth: 1, borderColor: c.line, borderRadius: 12, padding: 12, fontSize: 16, color: c.ink, backgroundColor: c.bg }}
-                    />
-                  ))}
-                </Row>
+                <Body bold>When are you going?</Body>
+                <DateRangePicker start={depart} end={ret} onChange={(a, b) => { setDepart(a); setRet(b); }} />
               </>
             )}
             <Button label={busy ? 'Searching…' : 'Find flights'} icon="search" onPress={runSearch} disabled={busy || from.trim().length !== 3 || !ready} />

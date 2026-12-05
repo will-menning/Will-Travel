@@ -1,7 +1,8 @@
 // Settings: notifications, privacy, and parental controls.
-import { useState } from 'react';
-import { Switch, Text, View } from 'react-native';
+import { Switch, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { Card, H2, Screen } from '@/components/ui';
+import { usePref } from '@/lib/prefs';
 import { useColors } from '@/theme';
 
 type Toggle = { key: string; label: string; hint: string };
@@ -25,14 +26,16 @@ const GROUPS: { title: string; items: Toggle[] }[] = [
   {
     title: 'Parental controls',
     items: [
-      { key: 'pc', label: 'Parental controls', hint: 'Limit messages and spending for a child’s account' },
+      { key: 'pc', label: 'Child account', hint: 'Limit messages and spending for a child’s account' },
     ],
   },
 ];
 
+const DEFAULTS: Record<string, boolean> = { chat: true, plan: true, bills: true, quiet: true, share: true, online: true, pc: false };
+
 export default function Settings() {
   const c = useColors();
-  const [on, setOn] = useState<Record<string, boolean>>({ chat: true, plan: true, bills: true, quiet: true, share: true, online: true, pc: false });
+  const [on, setOn] = usePref<Record<string, boolean>>('waywil:settings', DEFAULTS);
   return (
     <Screen>
       {GROUPS.map((g) => (
@@ -45,7 +48,7 @@ export default function Settings() {
                 <Text style={{ color: c.muted }}>{t.hint}</Text>
               </View>
               <Switch
-                value={on[t.key]}
+                value={on[t.key] ?? DEFAULTS[t.key]}
                 onValueChange={(v) => setOn({ ...on, [t.key]: v })}
                 trackColor={{ true: c.accent, false: c.line }}
                 accessibilityLabel={t.label}

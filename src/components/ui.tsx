@@ -1,9 +1,11 @@
 // Small building blocks reused on every screen.
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
-import { Alert, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
+import { Alert, Image, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
+import { Text } from '@/components/Text';
+import { usePhotos } from '@/state/photos';
 import { useTrip } from '@/state/TripStore';
-import { radius, useColors } from '@/theme';
+import { font, radius, useColors } from '@/theme';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 export { Ionicons };
@@ -86,8 +88,13 @@ export function Button({ label, onPress, icon, ghost, disabled }: ButtonProps) {
 }
 
 export function Avatar({ id, size = 40, name, color }: { id: string | null | undefined; size?: number; name?: string; color?: string }) {
-  const m = useTrip().memberById(id);
+  const { memberById, myId } = useTrip();
+  const m = memberById(id);
   const label = name ?? m?.name ?? '?';
+  const photo = usePhotos().avatar;
+  if (photo && id && id === myId) {
+    return <Image source={{ uri: photo }} style={{ width: size, height: size, borderRadius: size / 2 }} accessibilityLabel={label} />;
+  }
   return (
     <View
       style={{
@@ -165,7 +172,7 @@ export function Field({ label, ...props }: TextInputProps & { label?: string }) 
         accessibilityLabel={label ?? props.placeholder}
         {...props}
         style={[
-          { minHeight: 50, borderWidth: 1, borderColor: c.muted, borderRadius: 12, paddingHorizontal: 14, fontSize: 17, color: c.ink, backgroundColor: c.surface },
+          { minHeight: 50, borderWidth: 1, borderColor: c.muted, borderRadius: 12, paddingHorizontal: 14, fontSize: 17, fontFamily: font.regular, color: c.ink, backgroundColor: c.surface },
           props.multiline ? { minHeight: 80, paddingTop: 12, textAlignVertical: 'top' } : null,
           props.style,
         ]}
@@ -192,14 +199,34 @@ export async function attempt(fn: () => Promise<unknown>, title?: string) {
   }
 }
 
-export function SampleBanner() {
+/** A short gold note, for things like "these are sample prices". */
+export function Notice({ children }: { children: ReactNode }) {
   const c = useColors();
-  if (useTrip().mode !== 'demo') return null;
   return (
     <View style={{ borderLeftWidth: 5, borderLeftColor: c.gold, backgroundColor: c.goldSoft, padding: 10, borderRadius: 8 }}>
-      <Text style={{ color: c.ink, fontSize: 14 }}>Demo mode: this is a sample trip and nothing is saved. Connect the backend (see BACKEND.md) to make it real.</Text>
+      <Text style={{ color: c.ink, fontSize: 14, lineHeight: 20 }}>{children}</Text>
     </View>
   );
+}
+
+/** A friendly empty screen: what's missing, and one button to fix it. */
+export function EmptyState({ icon, title, body, action, onAction }: { icon: IconName; title: string; body: string; action?: string; onAction?: () => void }) {
+  const c = useColors();
+  return (
+    <Card style={{ alignItems: 'center', paddingVertical: 28 }}>
+      <View style={[styles.iconBox, { width: 56, height: 56, borderRadius: 28, backgroundColor: c.accentSoft }]}>
+        <Ionicons name={icon} size={28} color={c.accent} />
+      </View>
+      <H2>{title}</H2>
+      <Text style={{ color: c.muted, fontSize: 16, lineHeight: 23, textAlign: 'center' }}>{body}</Text>
+      {action && onAction ? <View style={{ alignSelf: 'stretch', marginTop: 4 }}><Button label={action} onPress={onAction} /></View> : null}
+    </Card>
+  );
+}
+
+export function SampleBanner() {
+  if (useTrip().mode !== 'demo') return null;
+  return <Notice>This is a sample trip to look around. Changes you make here aren’t saved.</Notice>;
 }
 
 const styles = StyleSheet.create({

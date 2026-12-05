@@ -462,11 +462,21 @@ export function TripProvider({ children }: { children: ReactNode }) {
       // ── Plan ──
       addOption: async (kind, o) => {
         const t = needTrip();
+        // Whoever adds an option votes for it, so it's ready to confirm straight away.
         if (live) {
-          const { error } = await sb.from('plan_options').insert({ trip_id: t.id, kind, title: o.title.trim(), price: o.price, details: o.details });
+          const { data, error } = await sb
+            .from('plan_options')
+            .insert({ trip_id: t.id, kind, title: o.title.trim(), price: o.price, details: o.details })
+            .select('id')
+            .single();
           fail(error);
+          if (data?.id) fail((await sb.from('plan_votes').upsert({ trip_id: t.id, kind, user_id: myId, option_id: data.id })).error);
+          await loadTrip(t.id);
         } else {
-          setOptions((os) => [...os, { id: uid(), kind, title: o.title.trim(), price: o.price, details: o.details, createdBy: myId, votes: [] }]);
+          setOptions((os) => [
+            ...os.map((x) => (x.kind === kind ? { ...x, votes: x.votes.filter((v) => v !== myId) } : x)),
+            { id: uid(), kind, title: o.title.trim(), price: o.price, details: o.details, createdBy: myId, votes: [myId] },
+          ]);
         }
       },
       removeOption: async (id) => {
