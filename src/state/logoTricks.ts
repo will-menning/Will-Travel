@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import type { Achievement } from '@/data/sample';
 
-export const TRICK_COUNT = 8;
+export const TRICK_COUNT = 16;
 type State = { seen: number[]; earned: string | null };
 const KEY = 'waywil:logo-tricks';
 let state: State = load();
