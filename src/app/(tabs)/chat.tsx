@@ -1,10 +1,12 @@
 // Team chat with a dinner poll, emoji reactions, and a message box.
 import { useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
-import { Avatar, Body, Button, Card, Field, H2, Ionicons, attempt } from '@/components/ui';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { Text } from '@/components/Text';
+import { router } from 'expo-router';
+import { Avatar, Body, Button, Card, EmptyState, Field, H2, Ionicons, attempt } from '@/components/ui';
 import { timeLabel } from '@/lib/dates';
 import { useTrip, type Poll } from '@/state/TripStore';
-import { useColors } from '@/theme';
+import { font, useColors } from '@/theme';
 
 const REACTS = ['👍', '❤️', '😂', '🎉'];
 
@@ -79,7 +81,13 @@ export default function Chat() {
   if (!trip) {
     return (
       <View style={{ flex: 1, backgroundColor: c.bg, padding: 16 }}>
-        <Body muted>Start or join a trip to chat with your group.</Body>
+        <EmptyState
+          icon="chatbubbles"
+          title="No group chat yet"
+          body="Each trip has its own chat. Start or join a trip to talk with your group."
+          action="Start or join a trip"
+          onAction={() => router.push('/host')}
+        />
       </View>
     );
   }
@@ -103,6 +111,9 @@ export default function Chat() {
         onContentSizeChange={() => scroller.current?.scrollToEnd({ animated: false })}
       >
         <Text style={{ color: c.muted, textAlign: 'center' }}>{trip.destination} · {members.length} {members.length === 1 ? 'person' : 'people'}</Text>
+        {chat.length === 0 && (
+          <Body muted>No messages yet. Say hello to your group, or start a poll with the button at the bottom left.</Body>
+        )}
         {chat.map((m) => {
           if (m.kind === 'system')
             return (
@@ -121,8 +132,9 @@ export default function Chat() {
               {!mine && <Avatar id={m.from} size={34} />}
               <View style={{ gap: 4, flexShrink: 1 }}>
                 <Pressable
+                  onPress={() => setReactingTo(reactingTo === m.id ? null : m.id)}
                   onLongPress={() => setReactingTo(reactingTo === m.id ? null : m.id)}
-                  accessibilityHint="Long press to react"
+                  accessibilityHint="Tap to react"
                   style={{
                     backgroundColor: mine ? c.accentSoft : c.surface,
                     borderColor: mine ? c.accent : c.line,
@@ -179,7 +191,7 @@ export default function Chat() {
           placeholder="Message the team"
           placeholderTextColor={c.muted}
           returnKeyType="send"
-          style={{ flex: 1, minHeight: 46, borderWidth: 1, borderColor: c.muted, borderRadius: 12, paddingHorizontal: 12, fontSize: 16, color: c.ink }}
+          style={{ flex: 1, minHeight: 46, borderWidth: 1, borderColor: c.muted, borderRadius: 12, paddingHorizontal: 12, fontSize: 16, fontFamily: font.regular, color: c.ink }}
         />
         <Pressable
           onPress={send}

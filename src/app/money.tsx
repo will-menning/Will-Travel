@@ -2,8 +2,9 @@
 // through Venmo, PayPal or Cash App. WayWil never holds the money.
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Linking, Pressable, Text, View } from 'react-native';
-import { Avatar, Body, Button, Card, Eyebrow, Field, H2, Ionicons, Row, SampleBanner, Screen, attempt } from '@/components/ui';
+import { Linking, Pressable, View } from 'react-native';
+import { Text } from '@/components/Text';
+import { Avatar, Body, Button, Card, EmptyState, Eyebrow, Field, H2, Ionicons, Row, SampleBanner, Screen, attempt } from '@/components/ui';
 import { timeLabel } from '@/lib/dates';
 import { money, payLinks, settleUp } from '@/lib/money';
 import { useTrip } from '@/state/TripStore';
@@ -15,7 +16,19 @@ export default function Money() {
   const [what, setWhat] = useState('');
   const [amount, setAmount] = useState('');
 
-  if (!trip) return <Screen><Body muted>Start or join a trip first.</Body></Screen>;
+  if (!trip) {
+    return (
+      <Screen>
+        <EmptyState
+          icon="wallet"
+          title="No shared bills yet"
+          body="Shared bills belong to a trip. Start or join one, then add what you paid and WayWil works out who owes whom."
+          action="Start or join a trip"
+          onAction={() => router.push('/host')}
+        />
+      </Screen>
+    );
+  }
 
   const cur = trip.currency;
   const n = Math.max(1, members.length);

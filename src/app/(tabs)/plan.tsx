@@ -2,8 +2,9 @@
 // Anyone can suggest options and vote. Organizers confirm each step.
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
-import { Avatar, Body, Button, Card, Chip, ConfirmDialog, Eyebrow, Field, H2, Row, SampleBanner, Screen, attempt } from '@/components/ui';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/Text';
+import { Avatar, Body, Button, Card, Chip, ConfirmDialog, EmptyState, Eyebrow, Field, H2, Ionicons, Row, SampleBanner, Screen, attempt } from '@/components/ui';
 import { datesLabel, isIsoDate, nightsBetween } from '@/lib/dates';
 import { money, settleUp } from '@/lib/money';
 import { STEP_KINDS, STEP_NAMES, useTrip, type OptionKind, type PlanOption } from '@/state/TripStore';
@@ -197,11 +198,13 @@ export default function Plan() {
   if (!trip) {
     return (
       <Screen>
-        <Card>
-          <H2>No trip yet</H2>
-          <Body muted>Start a trip or join one to begin planning.</Body>
-          <Button label="Start or join a trip" onPress={() => router.push('/host')} />
-        </Card>
+        <EmptyState
+          icon="list"
+          title="No trip yet"
+          body="Start a trip or join one with a code from a friend. Then your group picks dates, flights, a place to stay and costs here, one step at a time."
+          action="Start or join a trip"
+          onAction={() => router.push('/host')}
+        />
       </Screen>
     );
   }
@@ -238,7 +241,11 @@ export default function Plan() {
               style={{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 10, borderRadius: 12, borderWidth: active ? 2 : 1, borderColor: active ? c.accent : c.line, backgroundColor: c.surface, opacity: s === 'locked' ? 0.5 : 1 }}
             >
               <View style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: s === 'done' ? c.ok : s === 'current' ? c.accent : 'transparent', borderWidth: 1, borderColor: c.line }}>
-                <Text style={{ color: s === 'locked' ? c.ink : '#fff', fontWeight: '700' }}>{s === 'done' ? '✓' : i + 1}</Text>
+                {s === 'done' ? (
+                  <Ionicons name="checkmark" size={20} color="#fff" />
+                ) : (
+                  <Text style={{ color: s === 'locked' ? c.ink : '#fff', fontWeight: '700' }}>{i + 1}</Text>
+                )}
               </View>
               <Text style={{ color: c.ink, fontWeight: '700', fontSize: 13 }}>{name}</Text>
             </Pressable>
@@ -275,7 +282,7 @@ export default function Plan() {
             <Button label="Add a bill or settle up" icon="wallet" onPress={() => router.push('/money')} />
           </Card>
           {isOrganizer ? (
-            <Button label={steps[3] === 'done' ? 'Plan complete ✓' : 'Mark plan complete'} onPress={() => attempt(() => confirmStep(3, null))} disabled={steps[3] === 'done'} />
+            <Button label={steps[3] === 'done' ? 'Plan complete' : 'Mark plan complete'} icon={steps[3] === 'done' ? 'checkmark-circle' : undefined} onPress={() => attempt(() => confirmStep(3, null))} disabled={steps[3] === 'done'} />
           ) : null}
         </View>
       )}

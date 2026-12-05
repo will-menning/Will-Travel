@@ -151,7 +151,7 @@ export type Update = { id: number; icon: string; text: string; time: string; unr
 export const UPDATES: Update[] = [
   { id: 1, icon: 'airplane', text: 'Flight vote is open. 7 of 8 people have voted.', time: 'Today, 3:40 PM', unread: true },
   { id: 2, icon: 'chatbubbles', text: 'Rosa sent a message in the team chat.', time: 'Today, 3:02 PM', unread: true },
-  { id: 3, icon: 'wallet', text: 'Sam added “Fado dinner deposit” (€320) to the shared bill.', time: 'Yesterday', unread: true },
+  { id: 3, icon: 'wallet', text: 'Sam added “Fado dinner deposit” ($320) to the shared bill.', time: 'Yesterday', unread: true },
   { id: 4, icon: 'calendar', text: 'Dates confirmed: May 11 – 18, 2027.', time: 'Nov 28', unread: false },
   { id: 5, icon: 'star', text: 'You earned “Ambassador” for hosting a trip at home.', time: 'Oct 3', unread: false },
 ];

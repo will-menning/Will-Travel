@@ -4,7 +4,8 @@
 // back to Apple Maps so the screen still works while testing.
 import Constants from 'expo-constants';
 import { useEffect, useRef } from 'react';
-import { Platform, Text, View } from 'react-native';
+import { Platform, View } from 'react-native';
+import { Text } from '@/components/Text';
 import MapView, { Marker, Polyline, PROVIDER_GOOGLE, type Region } from 'react-native-maps';
 import { radius, useColors } from '@/theme';
 import type { GoogleMapProps, MapFocus, MapPin } from './GoogleMap.types';

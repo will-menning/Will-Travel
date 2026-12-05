@@ -1,6 +1,7 @@
 // Friends: the people you travel with. Add, edit, or remove anyone on your list.
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { Avatar, Body, Button, Card, Field, H2, Ionicons, Row, Screen, attempt } from '@/components/ui';
 import { FRIENDS } from '@/data/sample';
 import { useFriends, type Friend, type FriendFields } from '@/state/friends';

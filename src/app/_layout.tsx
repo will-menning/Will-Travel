@@ -5,7 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { TripProvider } from '@/state/TripStore';
-import { useColors } from '@/theme';
+import { font, useColors } from '@/theme';
 
 export default function RootLayout() {
   const [loading, setLoading] = useState(true);
@@ -23,7 +23,8 @@ export default function RootLayout() {
         screenOptions={{
           headerStyle: { backgroundColor: c.surface },
           headerTintColor: c.ink,
-          headerTitleStyle: { fontWeight: '700' },
+          headerTitleStyle: { fontFamily: font.semibold },
+          headerBackButtonDisplayMode: 'minimal',
           contentStyle: { backgroundColor: c.bg },
         }}
       >

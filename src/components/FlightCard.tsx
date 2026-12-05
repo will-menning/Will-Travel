@@ -1,5 +1,6 @@
 // One flight option: price, times, stops and airline, with optional tags.
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/Text';
 import { Body, Chip, Row } from '@/components/ui';
 import { clock, hoursAndMinutes, money, stopsLabel, type FlightOption } from '@/lib/flights';
 import { radius, useColors } from '@/theme';

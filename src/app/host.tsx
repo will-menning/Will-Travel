@@ -1,7 +1,8 @@
 // Start a new group trip, or join one with an invite code.
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { Body, Button, Card, Field, H2, Screen, attempt } from '@/components/ui';
 import { useTrip } from '@/state/TripStore';
 import { useColors } from '@/theme';
@@ -63,7 +64,7 @@ export default function Host() {
           style={{ letterSpacing: 4, fontSize: 22 }}
         />
         <Button label="Join trip" icon="enter" ghost disabled={code.length !== 6 || busy || mode === 'demo'} onPress={() => go(() => joinTrip(code), 'Couldn’t join')} />
-        {mode === 'demo' && <Body muted>Joining works once the backend is connected.</Body>}
+        {mode === 'demo' && <Body muted>Joining a real trip doesn’t work in the sample. Create an account to join your friends.</Body>}
       </Card>
     </Screen>
   );

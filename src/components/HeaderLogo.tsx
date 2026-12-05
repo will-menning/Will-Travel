@@ -2,7 +2,8 @@
 // spins once, like a trip taking off. Long-press to see the app name.
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Animated, Easing, Pressable, Text, View } from 'react-native';
+import { Animated, Easing, Pressable, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { Logo } from '@/components/Logo';
 import { useColors } from '@/theme';
 

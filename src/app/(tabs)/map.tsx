@@ -2,7 +2,8 @@
 // each teammate is (with their badges), everyone's flight path to the trip,
 // your travel stamps, and pins you drop that can become trip stops.
 import { useMemo, useState } from 'react';
-import { Linking, Platform, Pressable, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, View } from 'react-native';
+import { Text } from '@/components/Text';
 import GoogleMap from '@/components/GoogleMap';
 import { GOOGLE_MAPS_WEB_KEY, type MapFocus, type MapLine, type MapPin } from '@/components/GoogleMap.types';
 import { Avatar, Body, Button, Card, Chip, Eyebrow, Field, H2, Ionicons, ListItem, Row, Screen, type IconName } from '@/components/ui';
@@ -152,7 +153,7 @@ export default function MapScreen() {
           </View>
         </Row>
       ) : (
-        <Body muted>Preview map. Pins, flight paths and dropping pins appear once the Google Maps key is added. Tap anything in the lists below to see it on the map.</Body>
+        <Body muted>This is a simple preview map for now. Pins and flight paths will show here soon. Tap anything in the lists below to see it on the map.</Body>
       )}
 
       {selectedId && selectedPin ? details(selectedId, selectedPin.position) : null}

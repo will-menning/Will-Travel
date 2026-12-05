@@ -1,14 +1,16 @@
 // Profile: a cover with your photo and home, travel stats, passport stamps, and 30 badges.
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View, type TextStyle } from 'react-native';
+import { Pressable, ScrollView, View, type TextStyle } from 'react-native';
+import { Text } from '@/components/Text';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { Ionicons, type IconName } from '@/components/ui';
 import { ACHIEVEMENTS, STAMPS, type Achievement, type BadgeCategory } from '@/data/sample';
+import { usePref } from '@/lib/prefs';
 import { useTrip } from '@/state/TripStore';
 import { brand, font, radius, useColors, type Colors } from '@/theme';
 
-// Cover backgrounds you can pick from. A photo upload can replace these once the backend stores images.
+// Cover backgrounds you can pick from. Your pick is saved on this device.
 const COVERS = [
   { id: 'teal', name: 'Teal', bg: brand.teal, line: 'rgba(255,255,255,0.16)', dot: brand.gold },
   { id: 'night', name: 'Night', bg: '#152536', line: 'rgba(94,211,200,0.22)', dot: brand.gold },
@@ -24,11 +26,12 @@ const isEarned = (a: Achievement) => !!a.earned;
 export default function Me() {
   const c = useColors();
   const { myName, signOut, me, myId, trips, memberById } = useTrip();
-  const [coverId, setCoverId] = useState<(typeof COVERS)[number]['id']>('teal');
+  const [savedCover, setCoverId] = usePref<string>('waywil:cover', 'teal');
   const [picking, setPicking] = useState(false);
   const [filter, setFilter] = useState<Filter>('All');
 
-  const cover = COVERS.find((x) => x.id === coverId)!;
+  const cover = COVERS.find((x) => x.id === savedCover) ?? COVERS[0];
+  const coverId = cover.id;
   const earned = ACHIEVEMENTS.filter(isEarned);
   const countries = new Set(STAMPS.map((s) => s.country)).size;
   const home = [me?.city, me?.country].filter(Boolean).join(', ');

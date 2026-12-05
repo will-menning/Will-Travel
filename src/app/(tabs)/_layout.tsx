@@ -1,11 +1,12 @@
 // The bottom tab bar: Home, Plan, Chat, Map, Me.
 import { Redirect, router } from 'expo-router';
 import { Tabs } from 'expo-router/tabs';
-import { Pressable, View, Text } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { HeaderLogo } from '@/components/HeaderLogo';
 import { Ionicons, type IconName } from '@/components/ui';
 import { useTrip } from '@/state/TripStore';
-import { useColors } from '@/theme';
+import { font, useColors } from '@/theme';
 
 const TABS: { name: string; title: string; icon: IconName }[] = [
   { name: 'index', title: 'Home', icon: 'home' },
@@ -68,13 +69,13 @@ export default function TabsLayout() {
       screenOptions={{
         headerStyle: { backgroundColor: c.surface },
         headerTintColor: c.ink,
-        headerTitleStyle: { fontWeight: '700' },
+        headerTitleStyle: { fontFamily: font.semibold },
         headerLeft: () => <HeaderLogo />,
         headerRight: () => <HeaderButtons />,
         tabBarActiveTintColor: c.accent,
         tabBarInactiveTintColor: c.muted,
         tabBarStyle: { backgroundColor: c.surface, borderTopColor: c.line },
-        tabBarLabelStyle: { fontWeight: '700' },
+        tabBarLabelStyle: { fontFamily: font.medium },
       }}
     >
       {TABS.map((t) => (
