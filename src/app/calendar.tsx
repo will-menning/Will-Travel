@@ -2,9 +2,10 @@
 // It follows the trip's real dates, and you can flip to other months.
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
 import { Text } from '@/components/Text';
-import { Body, Card, EmptyState, H2, Ionicons, ListItem, Row, Screen } from '@/components/ui';
+import { Body, Button, Card, EmptyState, H2, Ionicons, ListItem, Row, Screen } from '@/components/ui';
+import { eventLink, tripLink } from '@/lib/googleCalendar';
 import { CAL_EVENTS, type CalEvent } from '@/data/sample';
 import { useTrip } from '@/state/TripStore';
 import { useColors } from '@/theme';
@@ -118,11 +119,41 @@ function TripCalendar() {
       <Card>
         <H2>{MONTHS[dm - 1]} {dd}</H2>
         {dayEvents.length ? (
-          dayEvents.map((e) => <ListItem key={e.title} icon="time" title={`${e.time} · ${e.title}`} subtitle={e.where} />)
+          dayEvents.map((e) => (
+            <ListItem
+              key={e.title}
+              icon="time"
+              title={`${e.time} · ${e.title}`}
+              subtitle={e.where}
+              right={
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Add ${e.title} to Google Calendar`}
+                  onPress={() => Linking.openURL(eventLink(e))}
+                  hitSlop={8}
+                  style={{ padding: 6 }}
+                >
+                  <Ionicons name="add-circle-outline" size={24} color={c.accent} />
+                </Pressable>
+              }
+            />
+          ))
         ) : (
           <Body muted>{inTrip(day) ? 'Nothing planned for this day yet.' : 'Not a trip day.'}</Body>
         )}
       </Card>
+      {start && (
+        <Card>
+          <H2>Google Calendar</H2>
+          <Body muted>Put the trip in your own Google Calendar. To add one plan, tap the plus next to it above.</Body>
+          <Button
+            label="Add trip to Google Calendar"
+            icon="logo-google"
+            ghost
+            onPress={() => Linking.openURL(tripLink(trip.destination, start, end ?? start))}
+          />
+        </Card>
+      )}
     </Screen>
   );
 }

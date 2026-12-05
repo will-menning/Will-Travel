@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { Text } from '@/components/Text';
 import { FlightCard, PriceHistory } from '@/components/FlightCard';
+import { DateRangePicker } from '@/components/DateRangePicker';
 import { Avatar, Body, Button, Card, Eyebrow, Field, H2, Notice, Row, Screen } from '@/components/ui';
 import {
   airportFor,
@@ -143,19 +144,8 @@ export default function Flights() {
             />
             {(!trip?.startDate || !trip.endDate) && (
               <>
-                <Body bold>Leave and come back (year-month-day)</Body>
-                <Row style={{ gap: 8 }}>
-                  {[[depart, setDepart, 'Leave'], [ret, setRet, 'Return']].map(([v, set, label]) => (
-                    <View key={label as string} style={{ flex: 1 }}>
-                      <Field
-                        value={v as string}
-                        onChangeText={set as (t: string) => void}
-                        placeholder={label === 'Leave' ? '2027-05-11' : '2027-05-18'}
-                        accessibilityLabel={`${label} date`}
-                      />
-                    </View>
-                  ))}
-                </Row>
+                <Body bold>When are you going?</Body>
+                <DateRangePicker start={depart} end={ret} onChange={(a, b) => { setDepart(a); setRet(b); }} />
               </>
             )}
             <Button label={busy ? 'Searching…' : 'Find flights'} icon="search" onPress={runSearch} disabled={busy || from.trim().length !== 3 || !ready} />

@@ -1,5 +1,5 @@
 // Turn "2027-05-11" and "2027-05-18" into "May 11 – 18, 2027".
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'June', 'July', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const parts = (iso: string) => {
   const [y, m, d] = iso.split('-').map(Number);
   return { y, m: MONTHS[m - 1], d };

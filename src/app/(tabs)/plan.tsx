@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Text } from '@/components/Text';
+import { DateRangePicker } from '@/components/DateRangePicker';
 import { Avatar, Body, Button, Card, Chip, ConfirmDialog, EmptyState, Eyebrow, Field, H2, Ionicons, Row, SampleBanner, Screen, attempt } from '@/components/ui';
 import { datesLabel, isIsoDate, nightsBetween } from '@/lib/dates';
 import { money, settleUp } from '@/lib/money';
@@ -69,8 +70,7 @@ function AddOption({ kind, currency }: { kind: OptionKind; currency: string }) {
       <H2>{t.button}</H2>
       {kind === 'dates' ? (
         <>
-          <Field label="First day (year-month-day)" placeholder="2027-05-11" value={start} onChangeText={setStart} keyboardType="numbers-and-punctuation" />
-          <Field label="Last day (year-month-day)" placeholder="2027-05-18" value={end} onChangeText={setEnd} keyboardType="numbers-and-punctuation" />
+          <DateRangePicker start={start} end={end} onChange={(a, b) => { setStart(a); setEnd(b); }} />
         </>
       ) : (
         <Field label={t.title} placeholder={t.titleHint} value={title} onChangeText={setTitle} />
@@ -133,11 +133,16 @@ function OptionList({ kind, step }: { kind: OptionKind; step: number }) {
       )}
       <AddOption kind={kind} currency={cur} />
       {isOrganizer ? (
-        <Button
-          label={confirmed ? `Change to my pick` : `Confirm ${STEP_NAMES[step].toLowerCase()}`}
-          disabled={!mine || mine === chosenId}
-          onPress={() => attempt(() => confirmStep(step, mine), 'Couldn’t confirm')}
-        />
+        <>
+          <Button
+            label={confirmed ? `Change to my pick` : `Confirm ${STEP_NAMES[step].toLowerCase()}`}
+            disabled={!mine || mine === chosenId}
+            onPress={() => attempt(() => confirmStep(step, mine), 'Couldn’t confirm')}
+          />
+          {!mine && list.length > 0 && (
+            <Body muted>Tap the {kind === 'dates' ? 'dates' : kind === 'flight' ? 'flight' : 'place'} you want above, then confirm.</Body>
+          )}
+        </>
       ) : (
         <Body muted>{confirmed ? 'The organizer has confirmed this step.' : 'The organizer will confirm once the group has voted.'}</Body>
       )}
