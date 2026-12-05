@@ -4,9 +4,10 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 import { Text } from '@/components/Text';
-import { Body, Button, Card, EmptyState, H2, Ionicons, ListItem, Row, Screen } from '@/components/ui';
+import { Body, Button, Card, EmptyState, Field, H2, Ionicons, ListItem, Row, Screen } from '@/components/ui';
 import { eventLink, tripLink } from '@/lib/googleCalendar';
 import { CAL_EVENTS, type CalEvent } from '@/data/sample';
+import { removeDayPlan, saveDayPlan, timeOrder, useDayPlans, type DayPlan } from '@/state/dayPlans';
 import { useTrip } from '@/state/TripStore';
 import { useColors } from '@/theme';
 
@@ -30,6 +31,8 @@ function TripCalendar() {
   const [y0, m0, d0] = start ? start.split('-').map(Number) : [new Date().getFullYear(), new Date().getMonth() + 1, new Date().getDate()];
   const [month, setMonth] = useState({ y: y0, m: m0 - 1 });
   const [day, setDay] = useState(start ?? isoOf(y0, m0 - 1, d0));
+  const allPlans = useDayPlans();
+  const [editing, setEditing] = useState<Draft | null>(null);
 
   if (!trip) {
     return (
@@ -60,7 +63,17 @@ function TripCalendar() {
   const days = new Date(month.y, month.m + 1, 0).getDate();
   const cells: (number | null)[] = [...Array(first).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
   const inTrip = (iso: string) => !!start && !!end && iso >= start && iso <= end;
-  const dayEvents = events.filter((e) => e.date === day);
+  const myPlans = allPlans.filter((p) => p.tripId === trip.id);
+  type Item = { key: string; time: string; title: string; where: string; plan?: DayPlan };
+  const dayItems: Item[] = [
+    ...events.filter((e) => e.date === day).map((e) => ({ key: `e:${e.title}`, time: e.time, title: e.title, where: e.where ?? '' })),
+    ...myPlans.filter((p) => p.date === day).map((p) => ({ key: p.id, time: p.time, title: p.title, where: p.where, plan: p })),
+  ].sort((a, b) => timeOrder(a.time) - timeOrder(b.time));
+  const hasSomething = (iso: string) => events.some((e) => e.date === iso) || myPlans.some((p) => p.date === iso);
+  const pickDay = (iso: string) => {
+    setDay(iso);
+    setEditing(null);
+  };
   const [, dm, dd] = day.split('-').map(Number);
   const flip = (by: number) => setMonth(({ y, m }) => ({ y: y + Math.floor((m + by) / 12), m: (m + by + 12) % 12 }));
 
@@ -95,7 +108,7 @@ function TripCalendar() {
             <View key={i} style={{ width: `${100 / 7}%`, aspectRatio: 1, padding: 2 }}>
               {d && (
                 <Pressable
-                  onPress={() => setDay(iso)}
+                  onPress={() => pickDay(iso)}
                   accessibilityLabel={`${MONTHS[month.m]} ${d}`}
                   accessibilityState={{ selected: picked }}
                   style={{
@@ -109,7 +122,7 @@ function TripCalendar() {
                   }}
                 >
                   <Text style={{ color: c.ink, fontWeight: '700' }}>{d}</Text>
-                  {events.some((e) => e.date === iso) && <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c.gold }} />}
+                  {hasSomething(iso) && <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c.gold }} />}
                 </Pressable>
               )}
             </View>
@@ -118,28 +131,41 @@ function TripCalendar() {
       </View>
       <Card>
         <H2>{MONTHS[dm - 1]} {dd}</H2>
-        {dayEvents.length ? (
-          dayEvents.map((e) => (
-            <ListItem
-              key={e.title}
-              icon="time"
-              title={`${e.time} · ${e.title}`}
-              subtitle={e.where}
-              right={
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`Add ${e.title} to Google Calendar`}
-                  onPress={() => Linking.openURL(eventLink(e))}
-                  hitSlop={8}
-                  style={{ padding: 6 }}
-                >
-                  <Ionicons name="add-circle-outline" size={24} color={c.accent} />
-                </Pressable>
-              }
-            />
-          ))
+        {dayItems.map((e) => (
+          <ListItem
+            key={e.key}
+            icon={e.plan ? (e.plan.who === 'me' ? 'person' : 'people') : 'time'}
+            title={e.time ? `${e.time} · ${e.title}` : e.title}
+            subtitle={[e.where, e.plan ? (e.plan.who === 'me' ? 'Just me' : 'Everyone') : ''].filter(Boolean).join(' · ') || undefined}
+            onPress={e.plan ? () => setEditing({ ...e.plan! }) : undefined}
+            right={
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Add ${e.title} to Google Calendar`}
+                onPress={() => Linking.openURL(eventLink({ date: day, time: e.time, title: e.title, where: e.where }))}
+                hitSlop={8}
+                style={{ padding: 6 }}
+              >
+                <Ionicons name="add-circle-outline" size={24} color={c.accent} />
+              </Pressable>
+            }
+          />
+        ))}
+        {dayItems.length === 0 && !editing && (
+          <Body muted>{inTrip(day) ? 'Nothing planned for this day yet.' : 'Not a trip day, but you can still add a plan.'}</Body>
+        )}
+        {editing ? (
+          <PlanForm
+            draft={editing}
+            onCancel={() => setEditing(null)}
+            onSave={(d) => {
+              saveDayPlan({ ...d, tripId: trip.id, date: day });
+              setEditing(null);
+            }}
+            onDelete={editing.id ? () => { removeDayPlan(editing.id!); setEditing(null); } : undefined}
+          />
         ) : (
-          <Body muted>{inTrip(day) ? 'Nothing planned for this day yet.' : 'Not a trip day.'}</Body>
+          <Button label="Add a plan for this day" icon="add" ghost onPress={() => setEditing({ time: '', title: '', where: '', who: 'everyone' })} />
         )}
       </Card>
       {start && (
@@ -155,5 +181,55 @@ function TripCalendar() {
         </Card>
       )}
     </Screen>
+  );
+}
+
+type Draft = { id?: string; time: string; title: string; where: string; who: DayPlan['who'] };
+
+const QUICK_TIMES = [
+  ['Morning', '9:00 AM'],
+  ['Lunch', '12:30 PM'],
+  ['Afternoon', '3:00 PM'],
+  ['Evening', '7:00 PM'],
+] as const;
+
+function PlanForm({ draft, onSave, onCancel, onDelete }: { draft: Draft; onSave: (d: Draft) => void; onCancel: () => void; onDelete?: () => void }) {
+  const c = useColors();
+  const [d, setD] = useState(draft);
+  const set = <K extends keyof Draft>(k: K) => (v: Draft[K]) => setD((x) => ({ ...x, [k]: v }));
+  const choice = (on: boolean) => ({
+    flexGrow: 1, minHeight: 40, paddingHorizontal: 12, borderRadius: 10, alignItems: 'center' as const, justifyContent: 'center' as const,
+    borderWidth: 1, borderColor: on ? c.accent : c.line, backgroundColor: on ? c.accent : c.surface,
+  });
+  return (
+    <View style={{ gap: 10, borderTopWidth: 1, borderTopColor: c.line, paddingTop: 12 }}>
+      <Text style={{ color: c.ink, fontWeight: '700', fontSize: 17 }}>{d.id ? 'Edit plan' : 'New plan'}</Text>
+      <Field label="What" placeholder="e.g. Walking tour of Alfama" value={d.title} onChangeText={set('title')} autoFocus={!d.id} />
+      <Text style={{ color: c.ink, fontWeight: '700', fontSize: 15 }}>When</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {QUICK_TIMES.map(([label, time]) => (
+          <Pressable key={label} accessibilityRole="radio" accessibilityState={{ selected: d.time === time }} onPress={() => set('time')(d.time === time ? '' : time)} style={choice(d.time === time)}>
+            <Text style={{ color: d.time === time ? c.onAccent : c.ink, fontSize: 14 }}>{label}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Field placeholder="Or type a time, like 7:30 PM (optional)" value={d.time} onChangeText={set('time')} accessibilityLabel="Time" />
+      <Field label="Where (optional)" placeholder="Place or address" value={d.where} onChangeText={set('where')} />
+      <Text style={{ color: c.ink, fontWeight: '700', fontSize: 15 }}>Who it’s for</Text>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        {(['everyone', 'me'] as const).map((w) => (
+          <Pressable key={w} accessibilityRole="radio" accessibilityState={{ selected: d.who === w }} onPress={() => set('who')(w)} style={choice(d.who === w)}>
+            <Text style={{ color: d.who === w ? c.onAccent : c.ink, fontSize: 14 }}>{w === 'me' ? 'Just me' : 'Everyone'}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Button label={d.id ? 'Save changes' : 'Add plan'} disabled={!d.title.trim()} onPress={() => onSave(d)} />
+      <Button label="Cancel" ghost onPress={onCancel} />
+      {onDelete && (
+        <Pressable accessibilityRole="button" onPress={onDelete} style={{ alignSelf: 'center', padding: 8 }}>
+          <Text style={{ color: c.danger, fontWeight: '700' }}>Delete this plan</Text>
+        </Pressable>
+      )}
+    </View>
   );
 }
