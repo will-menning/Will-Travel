@@ -92,6 +92,7 @@ Donations to support an app also go through in-app purchases on iPhone. This is 
 - The free plan covers 50,000 monthly users and a 500 MB database, far more than you'll need at first.
 - To see the data, open **Table Editor** in Supabase.
 - If something changes in `supabase/schema.sql` later, paste it into the SQL Editor and run it again.
+- Deleting a trip: only the person who created it (the organizer) sees **Delete trip** at the bottom of the Plan tab. It asks them to type "delete" first, then removes the trip and everything in it for everyone.
 
 ## What's saved, and what's still sample data
 

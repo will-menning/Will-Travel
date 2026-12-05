@@ -63,6 +63,8 @@ type TripState = {
   createTrip: (destination: string, kind: string, currency: string) => Promise<void>;
   joinTrip: (code: string) => Promise<void>;
   selectTrip: (id: string) => void;
+  deleteTrip: (id: string) => Promise<void>;
+  isMainOrganizer: boolean;
 
   // Plan
   addOption: (kind: OptionKind, o: NewOption) => Promise<void>;
@@ -217,6 +219,11 @@ export function TripProvider({ children }: { children: ReactNode }) {
         sb.from('updates').select('*').eq('trip_id', id).order('created_at', { ascending: false }).limit(50),
       ]);
       if (t.data) setTrips((ts) => ts.map((x) => (x.id === id ? toTrip(t.data) : x)));
+      else if (!t.error) {
+        // The trip is gone (an organizer deleted it). Refresh the list of trips.
+        await loadMine();
+        return;
+      }
 
       const memRows = mem.data ?? [];
       const ids = memRows.map((m: any) => m.user_id);
@@ -275,7 +282,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
         (upd.data ?? []).map((u: any) => ({ id: String(u.id), icon: u.icon, text: u.body, at: u.created_at, unread: u.created_at > seenAt })),
       );
     },
-    [live, session, sb],
+    [live, session, sb, loadMine],
   );
 
   // Reload the trip whenever anyone in the group changes something.
@@ -355,6 +362,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
       payments,
       steps,
       isOrganizer: myRole === 'organizer' || myRole === 'co-organizer',
+      isMainOrganizer: myRole === 'organizer',
       memberById,
 
       // ── Signing in ──
@@ -424,6 +432,26 @@ export function TripProvider({ children }: { children: ReactNode }) {
         fail(error);
         await loadMine();
         setTripId((data as any).id);
+      },
+      deleteTrip: async (id) => {
+        if (live) {
+          const { error } = await sb.rpc('delete_trip', { p_trip: id });
+          fail(error);
+        }
+        const rest = trips.filter((t) => t.id !== id);
+        setTrips(rest);
+        if (tripId === id) {
+          setTripId(rest[0]?.id ?? null);
+          if (!live || !rest.length) {
+            setMembers([]);
+            setOptions([]);
+            setChat([]);
+            setPolls([]);
+            setUpdates([]);
+            setExpenses([]);
+            setPayments([]);
+          }
+        }
       },
       selectTrip: (id) => {
         if (!live && id !== 'demo-lisbon') return setTripId(id);

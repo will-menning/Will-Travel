@@ -6,7 +6,6 @@ import { Body, Button, Card, Field, H2, Screen, attempt } from '@/components/ui'
 import { useTrip } from '@/state/TripStore';
 import { useColors } from '@/theme';
 
-const TYPES = ['City', 'Beach', 'Nature'];
 const CURRENCIES = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'MXN'];
 
 function Choice({ items, value, onChange }: { items: string[]; value: string; onChange: (v: string) => void }) {
@@ -31,7 +30,6 @@ function Choice({ items, value, onChange }: { items: string[]; value: string; on
 export default function Host() {
   const { createTrip, joinTrip, mode } = useTrip();
   const [dest, setDest] = useState('');
-  const [type, setType] = useState('City');
   const [currency, setCurrency] = useState('USD');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -48,11 +46,9 @@ export default function Host() {
       <Card>
         <H2>Start a trip</H2>
         <Field label="Where to?" placeholder="City or place" value={dest} onChangeText={setDest} />
-        <Body bold>Kind of trip</Body>
-        <Choice items={TYPES} value={type} onChange={setType} />
         <Body bold>Money for shared bills</Body>
         <Choice items={CURRENCIES} value={currency} onChange={setCurrency} />
-        <Button label="Create trip" icon="add" disabled={!dest.trim() || busy} onPress={() => go(() => createTrip(dest.trim(), type, currency), 'Couldn’t create the trip')} />
+        <Button label="Create trip" icon="add" disabled={!dest.trim() || busy} onPress={() => go(() => createTrip(dest.trim(), 'City', currency), 'Couldn’t create the trip')} />
         <Body muted>You’ll be the organizer. Next, share the invite code with your group.</Body>
       </Card>
 
