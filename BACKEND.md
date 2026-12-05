@@ -30,6 +30,8 @@ You only need to do this once. It takes about 15 minutes and costs nothing to st
 
 That one file creates every table, the safety rules that keep each trip private to its members, and live updates. It's safe to run again later if the file changes.
 
+5. Do the same with [`supabase/friends.sql`](supabase/friends.sql). It adds each person's own friends list (the Friends screen). Only you can see or change your list.
+
 ## 3. Connect the app
 
 Already done: the app is connected to the WayWil Supabase project (`dmrjhrwmwpgryhhanbgd`). The Project URL and Publishable key are in `src/lib/supabase.ts`. Both are meant to be public, so it's fine that they ship inside the app. **Never** put the *secret* key or the database password in the app.

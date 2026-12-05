@@ -1,4 +1,5 @@
 // The root of the app. Shows the loading screen, then the screens below.
+import { Lexend_400Regular, Lexend_500Medium, Lexend_600SemiBold, Lexend_700Bold, useFonts } from '@expo-google-fonts/lexend';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
@@ -10,6 +11,8 @@ export default function RootLayout() {
   const [loading, setLoading] = useState(true);
   const done = useCallback(() => setLoading(false), []);
   const c = useColors();
+  // Load Lexend while the loading screen plays. Text falls back to the system font until it's ready.
+  useFonts({ Lexend_400Regular, Lexend_500Medium, Lexend_600SemiBold, Lexend_700Bold });
 
   if (loading) return <LoadingScreen onDone={done} />;
 
