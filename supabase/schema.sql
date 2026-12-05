@@ -405,6 +405,20 @@ begin
   where trip_id = p_trip and user_id = p_user and role <> 'organizer';
 end $$;
 
+-- Delete a whole trip and everything in it: plan, votes, chat, polls,
+-- bills and updates. Only the trip's main organizer can do this.
+create or replace function public.delete_trip(p_trip uuid)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (
+    select 1 from trip_members
+    where trip_id = p_trip and user_id = auth.uid() and role = 'organizer'
+  ) then
+    raise exception 'Only the trip''s organizer can delete it.';
+  end if;
+  delete from trips where id = p_trip;
+end $$;
+
 -- ─────────────────────────────────────────────────────────────
 -- Automatic updates for the bell icon
 -- ─────────────────────────────────────────────────────────────
@@ -455,10 +469,12 @@ revoke execute on function public.create_trip(text, text, text) from public, ano
 revoke execute on function public.join_trip(text) from public, anon;
 revoke execute on function public.confirm_step(uuid, int, uuid) from public, anon;
 revoke execute on function public.set_member_role(uuid, uuid, text) from public, anon;
+revoke execute on function public.delete_trip(uuid) from public, anon;
 grant execute on function public.create_trip(text, text, text) to authenticated;
 grant execute on function public.join_trip(text) to authenticated;
 grant execute on function public.confirm_step(uuid, int, uuid) to authenticated;
 grant execute on function public.set_member_role(uuid, uuid, text) to authenticated;
+grant execute on function public.delete_trip(uuid) to authenticated;
 revoke execute on function public.make_update() from public, anon, authenticated;
 revoke execute on function public.handle_new_user() from public, anon, authenticated;
 
