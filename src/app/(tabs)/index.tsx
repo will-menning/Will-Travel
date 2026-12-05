@@ -38,6 +38,7 @@ export default function Home() {
     { label: 'Shared bills', sub: 'Who owes whom', icon: 'wallet', go: () => router.push('/money') },
     { label: 'New trip', sub: 'Start or join one', icon: 'add-circle', go: () => router.push('/host') },
     { label: 'Find flights', sub: 'Best prices for everyone', icon: 'airplane', go: () => router.push('/flights') },
+    { label: 'Discover places', sub: 'Top-rated, with booking', icon: 'compass', go: () => router.push('/places') },
     { label: 'Map', sub: 'Where everyone is', icon: 'map', go: () => router.push('/map') },
   ];
 

@@ -1,6 +1,7 @@
 // Map: one Google map of the world with the trip's places and reviews, where
 // each teammate is (with their badges), everyone's flight path to the trip,
 // your travel stamps, and pins you drop that can become trip stops.
+import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Linking, Platform, Pressable, View } from 'react-native';
 import { Text } from '@/components/Text';
@@ -179,6 +180,7 @@ export default function MapScreen() {
         {PLACES.map((p) => (
           <ListItem key={p.id} title={`${p.id}. ${p.name}`} subtitle={`${p.kind} · ★ ${p.rating}`} onPress={() => select(`place:${p.id}`, 16)} />
         ))}
+        <Button label="Discover more places" icon="compass" ghost onPress={() => router.push('/places')} />
       </Card>
 
       <Card>
