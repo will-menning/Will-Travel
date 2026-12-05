@@ -15,9 +15,14 @@ function PollCard({ poll }: { poll: Poll }) {
   const { votePoll, myId, memberById } = useTrip();
   const total = poll.options.reduce((a, o) => a + o.voters.length, 0);
   return (
-    <View style={{ borderWidth: 2, borderColor: c.gold, backgroundColor: c.goldSoft, borderRadius: 16, padding: 14, gap: 10 }}>
-      <Text style={{ color: c.ink, fontWeight: '700', fontSize: 17 }}>{poll.question}</Text>
-      <Text style={{ color: c.muted }}>Poll by {memberById(poll.by)?.name ?? 'someone'}{poll.closes ? ` · closes ${poll.closes}` : ''}</Text>
+    <View style={{ borderWidth: 1, borderColor: c.gold, backgroundColor: c.goldSoft, borderRadius: 14, padding: 10, gap: 6, maxWidth: 420, width: '100%', alignSelf: 'center' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <Ionicons name="stats-chart" size={14} color={c.gold} />
+        <Text style={{ color: c.ink, fontWeight: '700', fontSize: 15, flex: 1 }} numberOfLines={2}>{poll.question}</Text>
+      </View>
+      <Text style={{ color: c.muted, fontSize: 12 }}>
+        {memberById(poll.by)?.name ?? 'Someone'}{poll.closes ? ` · closes ${poll.closes}` : ''} · {total} {total === 1 ? 'vote' : 'votes'}
+      </Text>
       {poll.options.map((o, i) => {
         const mine = o.voters.includes(myId);
         const pct = total ? o.voters.length / total : 0;
@@ -27,14 +32,14 @@ function PollCard({ poll }: { poll: Poll }) {
             onPress={() => attempt(() => votePoll(poll.id, i), 'Couldn’t save your vote')}
             accessibilityRole="button"
             accessibilityState={{ selected: mine }}
-            style={{ backgroundColor: c.surface, borderRadius: 12, borderWidth: mine ? 2 : 1, borderColor: mine ? c.accent : c.line, padding: 10, gap: 6 }}
+            accessibilityLabel={`${o.name}, ${o.voters.length} ${o.voters.length === 1 ? 'vote' : 'votes'}`}
+            style={{ backgroundColor: c.surface, borderRadius: 8, borderWidth: mine ? 2 : 1, borderColor: mine ? c.accent : c.line, overflow: 'hidden', minHeight: 36, justifyContent: 'center' }}
           >
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Text style={{ color: c.ink, fontWeight: '700', flex: 1 }}>{o.name}</Text>
-              <Text style={{ color: c.ink, fontWeight: '700' }}>{o.voters.length}</Text>
-            </View>
-            <View style={{ height: 8, borderRadius: 4, backgroundColor: c.line, overflow: 'hidden' }}>
-              <View style={{ width: `${pct * 100}%`, height: '100%', backgroundColor: c.accent }} />
+            <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pct * 100}%`, backgroundColor: c.accentSoft }} />
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6 }}>
+              {mine && <Ionicons name="checkmark-circle" size={15} color={c.accent} />}
+              <Text style={{ color: c.ink, fontSize: 14, flex: 1 }} numberOfLines={1}>{o.name}</Text>
+              <Text style={{ color: c.ink, fontWeight: '700', fontSize: 14 }}>{o.voters.length}</Text>
             </View>
           </Pressable>
         );
